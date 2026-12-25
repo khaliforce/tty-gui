@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:items xmlns:oor="http://openoffice.org/2001/registry">
+  <item oor:path="/org.openoffice.Setup/Office/Factories/com.sun.star.text.TextDocument">
+    <prop oor:name="ooSetupFactoryDefaultFilter" oor:op="fuse"><value>writer8</value></prop>
+  </item>
+  <item oor:path="/org.openoffice.Setup/Office/Factories/com.sun.star.sheet.SpreadsheetDocument">
+    <prop oor:name="ooSetupFactoryDefaultFilter" oor:op="fuse"><value>calc8</value></prop>
+  </item>
+  <item oor:path="/org.openoffice.Setup/Office/Factories/com.sun.star.presentation.PresentationDocument">
+    <prop oor:name="ooSetupFactoryDefaultFilter" oor:op="fuse"><value>impress8</value></prop>
+  </item>
+  <item oor:path="/org.openoffice.Setup/Office/Factories/com.sun.star.drawing.DrawingDocument">
+    <prop oor:name="ooSetupFactoryDefaultFilter" oor:op="fuse"><value>draw8</value></prop>
+  </item>
+  <item oor:path="/org.openoffice.Setup/Office/Factories/com.sun.star.formula.FormulaProperties">
+    <prop oor:name="ooSetupFactoryDefaultFilter" oor:op="fuse"><value>math8</value></prop>
+  </item>
+</oor:items>

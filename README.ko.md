@@ -1,0 +1,66 @@
+# tty-gui 사용법
+
+텍스트 모드로 부팅한 Debian에서 필요한 프로그램을 실행하는 동안만 그래픽 환경을 사용합니다.
+프로그램을 종료하면 명령을 입력한 콘솔로 돌아옵니다. 기본 부팅 모드는 바뀌지 않습니다.
+
+## 설치
+
+```sh
+git clone https://github.com/khaliforce/tty-gui.git
+cd tty-gui
+./dependencies.sh
+./install.sh
+tty-gui --check
+```
+
+- Debian 13 기준입니다. 필요한 패키지가 이미 있으면 `./dependencies.sh`는 생략하세요.
+- 일반 사용자로 설치하세요. 시스템 패키지를 설치하는 단계만 sudo를 사용합니다.
+- 기존 `web` 스크립트가 있으면 `./install.sh --replace-web`으로 백업 후 교체합니다.
+- 명령을 찾지 못하면 `export PATH="$HOME/.local/bin:$PATH"`를 실행하세요.
+
+## 사용법
+
+**Ctrl+Alt+F3** 등으로 빈 가상 콘솔에 로그인한 뒤 바로 실행하세요.
+다른 콘솔에서 실행 중인 작업은 그대로 둬도 됩니다.
+한 사용자당 한 번에 한 세션을 지원합니다.
+
+```sh
+web
+web example.org
+pdf
+pdf "한글 문서.pdf"
+office --open
+office "업무 일지.odt"
+video
+video "예제 영상.webm"
+```
+
+`web`은 주소를 생략하면 Google을 엽니다. `pdf`, `office --open`, `video`는
+현재 폴더에서 파일을 선택할 수 있어 콘솔에 한글 파일명을 입력할 필요가 없습니다.
+
+| 새 문서 명령 | 기본 저장 형식 |
+| --- | --- |
+| `office` 또는 `office --writer` | 텍스트 문서 (.odt) |
+| `office --calc` | 스프레드시트 (.ods) |
+| `office --impress` | 프레젠테이션 (.odp) |
+| `office --draw` | 그리기 (.odg) |
+| `office --math` | 수식 (.odf) |
+
+전용 LibreOffice 프로필을 처음 만들 때 OpenDocument 기본값을 적용합니다.
+기존 DOCX, XLSX, PPTX 문서는 자동 변환되지 않습니다.
+원본을 보존하려면 **다른 이름으로 저장**에서 OpenDocument 형식을 선택하세요.
+
+## 단축키
+
+- 오른쪽 Alt로 한영 전환, 오른쪽 Ctrl 또는 F9로 한자 변환을 요청합니다.
+- Alt+Tab으로 창을 전환하고 Alt+F10으로 최대화와 복원을 전환합니다.
+- Alt+F4로 창을 닫습니다. Firefox와 LibreOffice는 Ctrl+Q로 종료할 수 있습니다.
+
+## 관리
+
+저장소에서 `git pull --ff-only` 후 `./install.sh`를 실행하면 업데이트됩니다.
+`./uninstall.sh`는 기존 web 스크립트를 복원하고 실행기를 제거합니다.
+사용자 문서, 프로필, 로그와 시스템 패키지는 유지됩니다.
+
+기본 로그 위치는 `$HOME/.local/state/tty-gui/`입니다.
+오류를 보고할 때 파일 이름이나 URL 등 개인 정보가 있는지 먼저 확인하세요.

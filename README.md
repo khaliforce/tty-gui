@@ -1,0 +1,86 @@
+# tty-gui
+
+Launch a graphical application from a Linux text console. Each session starts
+Xorg, Openbox and IBus Hangul. Quit the application to return to the same shell.
+The system keeps its existing boot target.
+
+[한국어 사용법](README.ko.md) · [Commands](#commands) · [Verification](#verification)
+
+## Install
+
+Tested on Debian 13 with a UTF-8 locale and an Xorg-capable local display.
+
+```sh
+git clone https://github.com/khaliforce/tty-gui.git
+cd tty-gui
+./dependencies.sh
+./install.sh
+tty-gui --check
+```
+
+Only the dependency installer needs sudo. Skip that step if you already have
+the packages. Run the installer as your login user and make sure
+`$HOME/.local/bin` is on your PATH.
+
+If you already have a standalone `web` script, use `./install.sh --replace-web`.
+The installer backs up that script outside the checkout and refuses to overwrite
+other unrelated commands.
+
+## Commands
+
+Press **Ctrl+Alt+F3** to switch to a free virtual console and log in.
+Run the commands directly from the login shell, before starting a framebuffer
+terminal or multiplexer. The launcher rejects SSH and desktop terminal sessions.
+
+| Command | Action |
+| --- | --- |
+| `web` | Open Google in Firefox ESR |
+| `web example.org` | Open a domain or an HTTP(S) URL |
+| `pdf` or `pdf "field notes.pdf"` | Choose a PDF or read it in Evince |
+| `office` or `office --writer` | New Writer document (.odt) |
+| `office --calc` | New spreadsheet (.ods) |
+| `office --impress` | New presentation (.odp) |
+| `office --draw` or `office --math` | New drawing (.odg) or formula (.odf) |
+| `office --open` or `office "notes.odt"` | Choose a document or open it directly |
+| `video` or `video "demo.webm"` | Choose or play a video in Totem |
+
+File choosers start in the current directory. Quote paths with spaces and URLs
+with shell characters. Bare domains use HTTPS. You can also use `tty-gui web`
+or `tty-gui office --calc`. Only one session can run per user at a time.
+
+| Key | Action |
+| --- | --- |
+| Right Alt | Toggle Korean and Latin input on a 104-key keyboard |
+| Right Ctrl or F9 | Request Hanja conversion |
+| Alt+Tab | Switch windows |
+| Alt+F10 | Toggle maximization |
+| Alt+F4 | Close a window |
+| Ctrl+Q | Quit Firefox or LibreOffice |
+
+Save work before quitting. Switching virtual consoles leaves the application running.
+
+## Layout and local data
+
+- `bin/tty-gui` validates the command and starts Xorg. The short commands are symlinks.
+- `libexec/session` manages the private D-Bus session, window manager, input method and application.
+- `config/openbox.xml` controls window placement and keyboard shortcuts for this session.
+- `config/odf.xcu` sets OpenDocument defaults on first use of the dedicated LibreOffice profile.
+  Existing documents keep their format. Use **Save As** to convert a copy.
+- Firefox uses `web/firefox` and LibreOffice uses `tty-gui/libreoffice` under
+  `$XDG_DATA_HOME` (default `$HOME/.local/share`).
+- Per-command logs are under `$XDG_STATE_HOME/tty-gui` (default `$HOME/.local/state/tty-gui`).
+  Check for private paths or URLs before sharing logs.
+
+## Update or remove
+
+Run `git pull --ff-only` and `./install.sh` to update the installed copy under
+`$HOME/.local/lib/tty-gui`. Close all sessions before running `./uninstall.sh`.
+It restores the previous web script and keeps profiles, documents, logs and system packages.
+
+## Verification
+
+Run `python3 tests/check.py` after installing dependencies. The checks use a temporary
+home directory and a simulated X launcher. For a real display check, open a
+document from a free TTY, type Hangul, save, reopen the document and close the
+last window. Verify that the shell returns. Video codec support depends on the
+installed GStreamer plugins.

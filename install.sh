@@ -1,0 +1,41 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+if (( $# > 1 )) || [[ $# == 1 && $1 != --replace-web ]]; then
+    echo 'Usage: ./install.sh [--replace-web]' >&2
+    exit 2
+fi
+cd "$(dirname "$0")"
+dest=$HOME/.local/lib/tty-gui
+bin=$HOME/.local/bin
+commands=(tty-gui web pdf office video)
+bin/tty-gui --check
+if [[ -e $dest && ! -f $dest/.installed || -L $dest ]]; then
+    echo "Unmanaged install directory: $dest" >&2; exit 1
+fi
+for cmd in "${commands[@]}"; do
+    path=$bin/$cmd
+    if [[ -e $path || -L $path ]]; then
+        if [[ $(readlink "$path" || :) == "$dest/bin/tty-gui" ]]; then continue; fi
+        if [[ $cmd == web && ${1-} == --replace-web && -f $path && ! -L $path && ! -e $dest/web.original ]]; then
+            continue
+        fi
+        echo "Refusing to overwrite $path" >&2; exit 1
+    fi
+done
+mkdir -p "$bin" "$dest"/{bin,libexec,config}
+touch "$dest/.installed"
+for f in bin/tty-gui libexec/session config/openbox.xml config/odf.xcu; do
+    mode=700
+    if [[ $f == config/* ]]; then mode=600; fi
+    install -m "$mode" "$f" "$dest/$f.new"
+    mv -T "$dest/$f.new" "$dest/$f"
+done
+if [[ -f $bin/web && ! -L $bin/web ]]; then
+    mv "$bin/web" "$dest/web.original"
+    echo "Previous web saved at $dest/web.original"
+fi
+for cmd in "${commands[@]}"; do
+    if [[ ! -L $bin/$cmd ]]; then ln -s "$dest/bin/tty-gui" "$bin/$cmd"; fi
+done
+echo "Installed in $bin. Run tty-gui --help."

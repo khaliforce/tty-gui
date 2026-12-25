@@ -1,0 +1,75 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+root=$(dirname "$(dirname "$(readlink -f "$0")")")
+app=${0##*/}
+if [[ $app == tty-gui ]]; then
+    app=${1:-help}
+    if (( $# )); then shift; fi
+fi
+usage() {
+    cat <<'HELP'
+  web [URL]                          Firefox ESR (default: https://google.com/)
+  pdf [FILE]                         Evince
+  office [FILE|--open]               LibreOffice (default: Writer)
+  office --writer|--calc|--impress|--draw|--math    New OpenDocument file
+  video [FILE]                       Videos (Totem)
+  tty-gui --check                    Check installed programs
+Run from a local text console. Press Alt+F4 to close a window.
+HELP
+}
+fail() { echo "tty-gui: $*" >&2; exit 1; }
+
+case "$app" in
+    help|-h|--help) usage; exit 0 ;;
+    --check)
+        missing=0
+        for program in startx Xorg xauth xprop setxkbmap dbus-run-session openbox \
+            ibus-daemon ibus zenity python3 realpath setsid flock firefox-esr evince libreoffice totem; do
+            if ! command -v "$program" >/dev/null; then
+                echo "Missing: $program"; missing=1
+            fi
+        done
+        [[ -r /usr/share/ibus/component/hangul.xml ]] || { echo 'Missing: ibus-hangul'; missing=1; }
+        (( missing == 0 )) || exit 1
+        echo 'All required programs found.'
+        exit 0 ;;
+    web|pdf|office|video) ;;
+    *) usage >&2; exit 2 ;;
+esac
+if [[ ${1-} == --help || ${1-} == -h ]]; then usage; exit 0; fi
+(( $# <= 1 )) || fail 'Pass one URL or file. Quote paths containing spaces.'
+arg=${1-}
+case "$app:$arg" in
+    web:) arg=https://google.com/ ;;
+    web:*)
+        [[ $arg != -* && $arg != *[[:space:]]* ]] || fail 'Invalid URL.'
+        if [[ ! $arg =~ ^[Hh][Tt][Tt][Pp][Ss]?://[^/?#] ]]; then
+            [[ $arg != *://* && $arg != [/?#]* ]] || fail 'Use a domain or an HTTP(S) URL.'
+            arg=https://$arg
+        fi ;;
+    office:--writer|office:--calc|office:--impress|office:--draw|office:--math|office:--open|office:|pdf:|video:) ;;
+    *)
+        [[ -f $arg && -r $arg ]] || fail 'File not found or not readable.'
+        arg=$(realpath -- "$arg") ;;
+esac
+[[ -z ${DISPLAY-} && -z ${WAYLAND_DISPLAY-} && $(tty) =~ ^/dev/tty[0-9]+$ ]] ||
+    fail 'Log in on a free console (e.g. Ctrl+Alt+F3) and run before tty-ko.'
+
+state=${XDG_STATE_HOME:-$HOME/.local/state}/tty-gui
+mkdir -p "$state"
+exec 9>"$state/session.lock"
+flock -n 9 || fail 'Another tty-gui session is running.'
+# Debian's X11 AppArmor profile allows per-user xauth_* files.
+XAUTHORITY=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/xauth_XXXXXX")
+export XAUTHORITY
+trap 'unlink "$XAUTHORITY" 2>/dev/null || true' EXIT
+# startx splits its arguments. Pass user input through the environment.
+export TTY_GUI_APP=$app TTY_GUI_ARG=$arg TTY_GUI_DIR=$PWD
+log=$state/$app.log
+echo 'Press Alt+F4 to close a window. Close the last window to return to the console.'
+if [[ $app == web ]]; then echo 'Press Ctrl+Q to quit Firefox.'; fi
+if ! startx "$root/libexec/session" 9>&- >"$log" 2>&1; then
+    echo "Session failed. See $log" >&2
+    exit 1
+fi
