@@ -38,7 +38,7 @@ tty-open --help
 ```
 
 이전 `tty-gui` 명령은 업데이트하면 `tty-open`으로 교체됩니다.
-시스템 `open` 명령과 아래 다섯 단축 명령은 그대로 쓸 수 있습니다.
+시스템 `open` 명령과 아래 여섯 단축 명령은 그대로 쓸 수 있습니다.
 
 ```sh
 web
@@ -49,13 +49,33 @@ image
 image "겨울 사진.jpg"
 office --open
 office "업무 일지.odt"
+text
+text "설정 파일.json"
+text --new
 video
 video "예제 영상.webm"
 ```
 
-`web`은 주소를 생략하면 Google을 엽니다. `pdf`, `image`, `office --open`, `video`는
+`web`은 주소를 생략하면 Google을 엽니다. `pdf`, `image`, `text`, `office --open`, `video`는
 현재 폴더에서 파일을 선택할 수 있어 콘솔에 한글 파일명을 입력할 필요가 없습니다.
 `image`는 Loupe로 사진을 열고, `video`는 Totem으로 동영상을 재생합니다.
+
+### 텍스트와 표
+
+`tty-open`은 일반 텍스트, JSON, 설정 파일과 소스 코드를 GNOME 텍스트 편집기로 엽니다.
+설치된 GtkSourceView 5의 언어 정의를 사용해 파일 종류를 판별합니다.
+기존 Debian `edit` 명령은 그대로 사용할 수 있습니다.
+
+| 명령 | 실행 결과 |
+| --- | --- |
+| `tty-open main.rs` | Rust 소스 편집 |
+| `tty-open settings.json` | JSON 편집 |
+| `tty-open report.csv` | LibreOffice Calc로 표 열기 |
+| `text report.csv` | 구분자를 포함한 원문 편집 |
+
+CSV와 TSV는 LibreOffice를 찾을 수 없을 때만 자동으로 텍스트 편집기로 보냅니다.
+
+### OpenDocument
 
 | 새 문서 명령 | 기본 저장 형식 |
 | --- | --- |

@@ -11,6 +11,7 @@ usage() {
   image [FILE]                       Image Viewer (Loupe)
   office [FILE|--open]               LibreOffice (default: Writer)
   office --writer|--calc|--impress|--draw|--math    New OpenDocument file
+  text [FILE|--new]                  GNOME Text Editor (default: file chooser)
   video [FILE]                       Videos (Totem)
   tty-open --check                    Check installed programs
 Run from a local text console. Press Alt+F4 to close a window.
@@ -22,16 +23,19 @@ case "$app:${1-}" in
     tty-open:--check)
         missing=0
         for program in startx Xorg xauth xprop setxkbmap dbus-run-session openbox \
-            ibus-daemon ibus zenity file python3 realpath setsid setpriv flock firefox-esr evince loupe libreoffice totem; do
+            ibus-daemon ibus zenity file python3 realpath setsid setpriv flock firefox-esr evince loupe libreoffice totem gnome-text-editor; do
             if ! command -v "$program" >/dev/null; then
                 echo "Missing: $program"; missing=1
             fi
         done
         [[ -r /usr/share/ibus/component/hangul.xml ]] || { echo 'Missing: ibus-hangul'; missing=1; }
+        if ! /usr/bin/python3 -c 'import gi; gi.require_version("GtkSource", "5"); from gi.repository import GtkSource' 2>/dev/null; then
+            echo 'Missing: python3-gi or gir1.2-gtksource-5'; missing=1
+        fi
         (( missing == 0 )) || exit 1
         echo 'All required programs found.'
         exit 0 ;;
-    tty-open:*|web:*|pdf:*|image:*|office:*|video:*) ;;
+    tty-open:*|text:*|web:*|pdf:*|image:*|office:*|video:*) ;;
     *) usage >&2; exit 2 ;;
 esac
 if [[ ${1-} == --help || ${1-} == -h ]]; then usage; exit 0; fi
@@ -42,7 +46,7 @@ if [[ $app == tty-open && -n $arg ]]; then
     if [[ $app != web && $arg == -* ]]; then arg=./$arg; fi
 fi
 case "$app:$arg" in
-    tty-open:) ;;
+    tty-open:|text:|text:--new) ;;
     web:) arg=https://google.com/ ;;
     web:*)
         [[ $arg != -* && $arg != *[[:space:]]* ]] || fail 'Invalid URL.'

@@ -46,7 +46,7 @@ for i in {1..30}; do
     sleep .1
 done
 case "$app:$arg" in
-    tty-open:|pdf:|image:|video:|office:--open)
+    tty-open:|text:|pdf:|image:|video:|office:--open)
         picker=(--file-selection --filename="$PWD/" --width=920 --height=640)
         case "$app" in
             tty-open) picker+=(--title="Open file") ;;
@@ -55,6 +55,7 @@ case "$app:$arg" in
                 picker+=(--title='Open image'
                     '--file-filter=Images | *.jpg *.JPG *.jpeg *.JPEG *.png *.PNG *.webp *.WEBP *.gif *.GIF *.bmp *.BMP *.svg *.SVG *.tif *.tiff *.avif *.heic'
                     '--file-filter=All files | *') ;;
+            text) picker+=(--title='Open text or source code') ;;
             office) picker+=(--title='Open document') ;;
             video) picker+=(--title='Open video') ;;
         esac
@@ -72,6 +73,12 @@ case "$app" in
         profile="$data/web/firefox"
         mkdir -p "$profile"
         firefox-esr --no-remote --profile "$profile" "$arg" ;;
+    text)
+        if [[ $arg == --new ]]; then
+            gnome-text-editor --standalone
+        else
+            gnome-text-editor --standalone "$arg"
+        fi ;;
     pdf) evince "$arg" ;;
     image)
         # Glycin runs image decoders in Bubblewrap, which rejects ambient capabilities.

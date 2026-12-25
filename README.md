@@ -46,6 +46,8 @@ terminal or multiplexer. The launcher rejects SSH and desktop terminal sessions.
 | `office --impress` | New presentation (.odp) |
 | `office --draw` or `office --math` | New drawing (.odg) or formula (.odf) |
 | `office --open` or `office "notes.odt"` | Choose a document or open it directly |
+| `text` or `text "settings.json"` | Choose a file or open it in GNOME Text Editor |
+| `text --new` | Start a blank document |
 | `video` or `video "demo.webm"` | Choose or play a video in Totem |
 
 File choosers start in the current directory. Quote paths with spaces and URLs
@@ -56,8 +58,14 @@ MIME type takes priority over the extension. HTTP(S) links open in Firefox even
 when they end in a file extension. Use an explicit URL for ambiguous domains
 such as `https://example.mov`. Unsupported files are never executed.
 
+`tty-open` sends plain text, JSON, configuration files and source code to
+GNOME Text Editor. It checks the installed GtkSourceView 5 language definitions.
+Use `tty-open report.csv` to open a spreadsheet in Calc. CSV and TSV files
+fall back to the editor if LibreOffice is unavailable. Use `text report.csv`
+to edit the raw file explicitly. Debian's `edit` command stays unchanged.
+
 On upgrade, `tty-open` replaces the old `tty-gui` command. Use `tty-open --help`
-for usage. The system `open` command and the five shortcuts stay available.
+for usage. The system `open` command and the six shortcuts stay available.
 
 | Key | Action |
 | --- | --- |

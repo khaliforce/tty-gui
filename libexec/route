@@ -4,15 +4,23 @@ import ipaddress
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from urllib.parse import urlsplit
 
+import gi
+
+gi.require_version("GtkSource", "5")
+from gi.repository import Gio, GtkSource
+
+TABLES = {"csv", "tsv"}
 EXTENSIONS = {
     "pdf": {"pdf"},
     "image": set("jpg jpeg png webp gif bmp svg tif tiff avif heic heif jxl ico".split()),
-    "video": set("mp4 m4v webm mkv avi mov mpg mpeg ogv wmv flv ts".split()),
-    "office": set("odt ods odp odg odf ott ots otp doc docx xls xlsx ppt pptx rtf csv tsv txt".split()),
+    "video": set("mp4 m4v webm mkv avi mov mpg mpeg ogv wmv flv".split()),
+    "office": set("odt ods odp odg odf ott ots otp doc docx xls xlsx ppt pptx rtf".split()),
+    "text": set("txt log ini conf cfg env json jsonc jsonl yaml yml toml xml md".split()),
 }
 
 
@@ -34,11 +42,18 @@ def file_app(path):
             or mime in {"application/msword", "application/rtf", "text/rtf"}:
         return "office"
     ext = path.suffix[1:].lower()
+    if ext in TABLES or mime in {"text/csv", "text/tab-separated-values"}:
+        return "office" if shutil.which("libreoffice") else "text"
     for app, types in EXTENSIONS.items():
         if ext in types:
             return app
-    if mime in ("text/plain", "text/csv"):
-        return "office"
+    # Strong media types above take precedence over source suffixes such as .ts.
+    if mime.startswith("text/") or Gio.content_type_is_a(mime, "text/plain"):
+        return "text"
+    if GtkSource.LanguageManager.get_default().guess_language(path.name, None):
+        return "text"
+    if mime in {"application/x-empty", "inode/x-empty"}:
+        return "text"
     sys.exit("Unsupported file type.")
 
 
@@ -51,7 +66,8 @@ def is_web_address(value):
         host = url.hostname
         if not host or url.username is not None or url.port == 0:
             return False
-        if not explicit and any(host.rsplit(".", 1)[-1] in group for group in EXTENSIONS.values()):
+        suffix = host.rsplit(".", 1)[-1]
+        if not explicit and (suffix in TABLES or any(suffix in group for group in EXTENSIONS.values())):
             return False
         try:
             ipaddress.ip_address(host)

@@ -44,6 +44,7 @@ exit "${TEST_EXIT:-0}" """,
         self.assertEqual(old.read_text(), "previous")
         self.assertFalse((self.bin / "office").is_symlink())
         self.assertFalse((self.bin / "image").is_symlink())
+        self.assertFalse((self.bin / "text").is_symlink())
 
     def test_launch(self):
         self.invoke(ROOT / "install.sh")
@@ -51,6 +52,8 @@ exit "${TEST_EXIT:-0}" """,
         file.touch()
         photo = self.home / "겨울 사진.jpg"
         photo.touch()
+        source = self.home / "한글 예제.json"
+        source.write_text('{"hello":"한글"}')
         for args, app, arg in [
             (["web"], "web", "https://google.com/"),
             (["web", "example.org"], "web", "https://example.org"),
@@ -63,6 +66,9 @@ exit "${TEST_EXIT:-0}" """,
             (["image", photo.name], "image", str(photo)),
             (["tty-open", str(photo)], "image", str(photo)),
             (["video"], "video", ""),
+            (["text"], "text", ""),
+            (["text", source.name], "text", str(source)),
+            (["text", "--new"], "text", "--new"),
         ]:
             self.invoke(*args)
             self.assertEqual((self.home / "result").read_text().splitlines(),
@@ -104,14 +110,35 @@ exit "${TEST_EXIT:-0}" """,
             ("notes.PDF", b"", "pdf"),
             ("no-extension", b"%PDF-1.7\\n", "pdf"),
             ("misleading.png", b"%PDF-1.7\\n", "pdf"),
-            ("example.org", b"local text\\n", "office"),
+            ("example.org", b"local text\n", "text"),
+            ("메모.txt", b"plain text", "text"),
+            ("config", b'{"key": 42}', "text"),
+            ("settings.JSON", b'{"ok":true}', "text"),
+            ("data.csv", b"a,b,c\n1,2,3", "office"),
+            ("한글 표.CSV", b"one", "office"),
+            ("table.tsv", b"a\tb\n", "office"),
+            ("app.ts", b"const id: number = 3;", "text"),
+            ("source.rs", b"fn main() {}", "text"),
+            ("README.md", b"# Help", "text"),
+            ("fake.json", b"%PDF-1.7\n", "pdf"),
         ]:
             path = self.home / name
             path.write_bytes(content)
             self.invoke("tty-open", name)
             self.assertEqual((self.home / "result").read_text().splitlines()[:2], [app, str(path)])
-        for invalid in ("missing.pdf", "/bad/path", "ftp://example.org", "https://", "-P", "."):
+        for invalid in ("missing.json", "missing.pdf", "/bad/path", "ftp://example.org", "https://", "-P", "."):
             self.invoke("tty-open", invalid, ok=False)
+
+    def test_csv_routing(self):
+        self.invoke(ROOT / "install.sh")
+        csv = self.home / "report.csv"
+        csv.write_text("name,number\nalpha,1\n")
+        self.invoke("text", csv.name)
+        self.assertEqual((self.home / "result").read_text().splitlines()[0], "text")
+        (self.bin / "file").symlink_to("/usr/bin/file")
+        proc = subprocess.run([ROOT / "libexec/route", csv], text=True, check=True,
+                              env=dict(self.env, PATH=str(self.bin)), capture_output=True)
+        self.assertEqual(proc.stdout.strip(), "text")
 
     def test_reject(self):
         self.invoke(ROOT / "install.sh")
