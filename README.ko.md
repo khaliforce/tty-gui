@@ -29,14 +29,17 @@ web
 web example.org
 pdf
 pdf "한글 문서.pdf"
+image
+image "겨울 사진.jpg"
 office --open
 office "업무 일지.odt"
 video
 video "예제 영상.webm"
 ```
 
-`web`은 주소를 생략하면 Google을 엽니다. `pdf`, `office --open`, `video`는
+`web`은 주소를 생략하면 Google을 엽니다. `pdf`, `image`, `office --open`, `video`는
 현재 폴더에서 파일을 선택할 수 있어 콘솔에 한글 파일명을 입력할 필요가 없습니다.
+`image`는 Loupe로 사진을 열고, `video`는 Totem으로 동영상을 재생합니다.
 
 | 새 문서 명령 | 기본 저장 형식 |
 | --- | --- |

@@ -45,23 +45,30 @@ for i in {1..30}; do
     if ibus engine hangul 2>/dev/null; then break; fi
     sleep .1
 done
-if [[ ( -z $arg && ( $app == pdf || $app == video ) ) || $app:$arg == office:--open ]]; then
-    picker=(--file-selection --filename="$PWD/" --width=920 --height=640)
-    if [[ $app == pdf ]]; then
-        picker+=(--title='Open PDF' '--file-filter=PDF | *.pdf *.PDF')
-    elif [[ $app == office ]]; then
-        picker+=(--title='Open document')
-    else
-        picker+=(--title='Open video')
-    fi
-    arg=$(zenity "${picker[@]}") || { rc=$?; if (( rc == 1 )); then exit 0; fi; exit "$rc"; }
-fi
+case "$app:$arg" in
+    pdf:|image:|video:|office:--open)
+        picker=(--file-selection --filename="$PWD/" --width=920 --height=640)
+        case "$app" in
+            pdf) picker+=(--title='Open PDF' '--file-filter=PDF | *.pdf *.PDF') ;;
+            image)
+                picker+=(--title='Open image'
+                    '--file-filter=Images | *.jpg *.JPG *.jpeg *.JPEG *.png *.PNG *.webp *.WEBP *.gif *.GIF *.bmp *.BMP *.svg *.SVG *.tif *.tiff *.avif *.heic'
+                    '--file-filter=All files | *') ;;
+            office) picker+=(--title='Open document') ;;
+            video) picker+=(--title='Open video') ;;
+        esac
+        arg=$(zenity "${picker[@]}") || { rc=$?; if (( rc == 1 )); then exit 0; fi; exit "$rc"; }
+        ;;
+esac
 case "$app" in
     web)
         profile="$data/web/firefox"
         mkdir -p "$profile"
         firefox-esr --no-remote --profile "$profile" "$arg" ;;
     pdf) evince "$arg" ;;
+    image)
+        # Glycin runs image decoders in Bubblewrap, which rejects ambient capabilities.
+        setpriv --inh-caps=-all --ambient-caps=-all loupe "$arg" ;;
     office)
         profile="$data/tty-gui/libreoffice"
         mkdir -p "$profile/user"

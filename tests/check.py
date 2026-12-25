@@ -43,11 +43,14 @@ exit "${TEST_EXIT:-0}" """,
         self.invoke(ROOT / "uninstall.sh")
         self.assertEqual(old.read_text(), "previous")
         self.assertFalse((self.bin / "office").is_symlink())
+        self.assertFalse((self.bin / "image").is_symlink())
 
     def test_launch(self):
         self.invoke(ROOT / "install.sh")
         file = self.home / "-한글 문서 (1).odt"
         file.touch()
+        photo = self.home / "겨울 사진.jpg"
+        photo.touch()
         for args, app, arg in [
             (["web"], "web", "https://google.com/"),
             (["web", "example.org"], "web", "https://example.org"),
@@ -56,6 +59,9 @@ exit "${TEST_EXIT:-0}" """,
             (["office", "--calc"], "office", "--calc"),
             (["tty-gui", "office", "--open"], "office", "--open"),
             (["pdf"], "pdf", ""),
+            (["image"], "image", ""),
+            (["image", photo.name], "image", str(photo)),
+            (["tty-gui", "image", str(photo)], "image", str(photo)),
             (["video"], "video", ""),
         ]:
             self.invoke(*args)
@@ -68,7 +74,7 @@ exit "${TEST_EXIT:-0}" """,
     def test_reject(self):
         self.invoke(ROOT / "install.sh")
         for args in (["web", "-P"], ["web", "file:///tmp"], ["web", "a", "b"],
-                     ["pdf", "missing.pdf"], ["office", "missing.odt"]):
+                     ["image", "missing.png"], ["pdf", "missing.pdf"], ["office", "missing.odt"]):
             self.invoke(*args, ok=False)
         self.env["DISPLAY"] = ":1"
         self.invoke("web", ok=False)

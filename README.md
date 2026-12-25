@@ -37,6 +37,7 @@ terminal or multiplexer. The launcher rejects SSH and desktop terminal sessions.
 | `web` | Open Google in Firefox ESR |
 | `web example.org` | Open a domain or an HTTP(S) URL |
 | `pdf` or `pdf "field notes.pdf"` | Choose a PDF or read it in Evince |
+| `image` or `image "winter photo.jpg"` | Choose an image or view it in Loupe |
 | `office` or `office --writer` | New Writer document (.odt) |
 | `office --calc` | New spreadsheet (.ods) |
 | `office --impress` | New presentation (.odp) |

@@ -11,6 +11,7 @@ usage() {
     cat <<'HELP'
   web [URL]                          Firefox ESR (default: https://google.com/)
   pdf [FILE]                         Evince
+  image [FILE]                       Image Viewer (Loupe)
   office [FILE|--open]               LibreOffice (default: Writer)
   office --writer|--calc|--impress|--draw|--math    New OpenDocument file
   video [FILE]                       Videos (Totem)
@@ -25,7 +26,7 @@ case "$app" in
     --check)
         missing=0
         for program in startx Xorg xauth xprop setxkbmap dbus-run-session openbox \
-            ibus-daemon ibus zenity python3 realpath setsid flock firefox-esr evince libreoffice totem; do
+            ibus-daemon ibus zenity python3 realpath setsid setpriv flock firefox-esr evince loupe libreoffice totem; do
             if ! command -v "$program" >/dev/null; then
                 echo "Missing: $program"; missing=1
             fi
@@ -34,7 +35,7 @@ case "$app" in
         (( missing == 0 )) || exit 1
         echo 'All required programs found.'
         exit 0 ;;
-    web|pdf|office|video) ;;
+    web|pdf|image|office|video) ;;
     *) usage >&2; exit 2 ;;
 esac
 if [[ ${1-} == --help || ${1-} == -h ]]; then usage; exit 0; fi
@@ -48,7 +49,7 @@ case "$app:$arg" in
             [[ $arg != *://* && $arg != [/?#]* ]] || fail 'Use a domain or an HTTP(S) URL.'
             arg=https://$arg
         fi ;;
-    office:--writer|office:--calc|office:--impress|office:--draw|office:--math|office:--open|office:|pdf:|video:) ;;
+    office:--writer|office:--calc|office:--impress|office:--draw|office:--math|office:--open|office:|pdf:|image:|video:) ;;
     *)
         [[ -f $arg && -r $arg ]] || fail 'File not found or not readable.'
         arg=$(realpath -- "$arg") ;;
