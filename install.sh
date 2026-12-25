@@ -9,7 +9,6 @@ cd "$(dirname "$0")"
 dest=$HOME/.local/lib/tty-gui
 bin=$HOME/.local/bin
 commands=(tty-open web pdf image office video text)
-bin/tty-open --check
 if [[ -e $dest && ! -f $dest/.installed || -L $dest ]]; then
     echo "Unmanaged install directory: $dest" >&2; exit 1
 fi
@@ -24,9 +23,11 @@ for cmd in "${commands[@]}"; do
         echo "Refusing to overwrite $path" >&2; exit 1
     fi
 done
+./dependencies.sh
+bin/tty-open --check
 mkdir -p "$bin" "$dest"/{bin,libexec,config}
 touch "$dest/.installed"
-for f in bin/tty-open libexec/route libexec/session config/openbox.xml config/odf.xcu; do
+for f in bin/tty-open libexec/packages libexec/route libexec/session config/openbox.xml config/odf.xcu; do
     mode=700
     if [[ $f == config/* ]]; then mode=600; fi
     install -m "$mode" "$f" "$dest/$f.new"

@@ -15,7 +15,7 @@ if [[ -f $dest/web.original ]]; then
     fi
     mv "$dest/web.original" "$bin/web"
 fi
-for file in bin/tty-open bin/tty-gui libexec/route config/openbox.xml config/odf.xcu libexec/session .installed;do
+for file in bin/tty-open bin/tty-gui libexec/packages libexec/route config/openbox.xml config/odf.xcu libexec/session .installed;do
     if [[ -f $dest/$file ]]; then unlink "$dest/$file"; fi
 done
 rmdir "$dest"/{bin,config,libexec} "$dest"

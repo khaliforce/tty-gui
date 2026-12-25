@@ -13,14 +13,19 @@ Tested on Debian 13 with a UTF-8 locale and an Xorg-capable local display.
 ```sh
 git clone https://github.com/khaliforce/tty-gui.git
 cd tty-gui
-./dependencies.sh
 ./install.sh
 tty-open --check
 ```
 
-Only the dependency installer needs sudo. Skip that step if you already have
-the packages. Run the installer as your login user and make sure
-`$HOME/.local/bin` is on your PATH.
+Run the installer as your login user and include `$HOME/.local/bin` in your PATH.
+The installer checks all six applications. If packages are missing, it runs
+`sudo apt-get update` and installs the missing packages with `-y --no-remove`.
+APT may request your password. Use `./dependencies.sh` to install dependencies alone.
+
+Each launch checks the selected application and its runtime before starting X.
+The general file chooser checks all six applications because the file type is
+not yet known. If installation fails, the command stops. `tty-open --check`
+only reports missing dependencies and never installs anything.
 
 If you already have a standalone `web` script, use `./install.sh --replace-web`.
 The installer backs up that script outside the checkout and refuses to overwrite
@@ -60,9 +65,8 @@ such as `https://example.mov`. Unsupported files are never executed.
 
 `tty-open` sends plain text, JSON, configuration files and source code to
 GNOME Text Editor. It checks the installed GtkSourceView 5 language definitions.
-Use `tty-open report.csv` to open a spreadsheet in Calc. CSV and TSV files
-fall back to the editor if LibreOffice is unavailable. Use `text report.csv`
-to edit the raw file explicitly. Debian's `edit` command stays unchanged.
+CSV and TSV files always open in LibreOffice Calc through `tty-open`.
+Use `text report.csv` to edit the raw file explicitly. Debian's `edit` command stays unchanged.
 
 On upgrade, `tty-open` replaces the old `tty-gui` command. Use `tty-open --help`
 for usage. The system `open` command and the six shortcuts stay available.
@@ -81,6 +85,7 @@ Save work before quitting. Switching virtual consoles leaves the application run
 ## Layout and local data
 
 - `bin/tty-open` validates the command and starts Xorg. The short commands are symlinks.
+- `libexec/packages` lists the Debian packages required for each application.
 - `libexec/route` selects an application for both the command line and the file chooser.
 - `libexec/session` manages the private D-Bus session, window manager, input method and application.
 - `config/openbox.xml` controls window placement and keyboard shortcuts for this session.

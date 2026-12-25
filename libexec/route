@@ -4,7 +4,6 @@ import ipaddress
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 from urllib.parse import urlsplit
@@ -43,7 +42,7 @@ def file_app(path):
         return "office"
     ext = path.suffix[1:].lower()
     if ext in TABLES or mime in {"text/csv", "text/tab-separated-values"}:
-        return "office" if shutil.which("libreoffice") else "text"
+        return "office"
     for app, types in EXTENSIONS.items():
         if ext in types:
             return app

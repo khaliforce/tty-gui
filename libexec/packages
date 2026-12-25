@@ -1,0 +1,56 @@
+#!/bin/bash
+set -euo pipefail
+
+# Package names are fixed here. File names and URLs never reach APT.
+core=(xinit xserver-xorg-core xserver-xorg-input-libinput xauth x11-utils x11-xkb-utils
+      dbus-daemon openbox ibus ibus-hangul ibus-gtk3 ibus-gtk4 fonts-noto-cjk
+      zenity util-linux python3)
+router=(file python3-gi gir1.2-gtksource-5)
+web=(firefox-esr)
+pdf=(evince)
+image=(loupe)
+office=(libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-draw
+        libreoffice-math libreoffice-gtk3 libreoffice-l10n-ko)
+text=(gnome-text-editor)
+video=(totem gstreamer1.0-plugins-good gstreamer1.0-libav)
+
+packages=("${core[@]}")
+case "${1:-all}" in
+    route) packages=(python3 "${router[@]}") ;;
+    web) packages+=("${web[@]}") ;;
+    pdf) packages+=("${pdf[@]}") ;;
+    image) packages+=("${image[@]}") ;;
+    office) packages+=("${office[@]}") ;;
+    text) packages+=("${text[@]}") ;;
+    video) packages+=("${video[@]}") ;;
+    all|tty-open|--check)
+        packages+=("${router[@]}" "${web[@]}" "${pdf[@]}" "${image[@]}"
+                   "${office[@]}" "${text[@]}" "${video[@]}") ;;
+    *) exit 2 ;;
+esac
+
+find_missing() {
+    local package status
+    local -A installed=()
+    missing=()
+    while read -r package status; do
+        if [[ $status == installed ]]; then installed[$package]=1; fi
+    done < <(dpkg-query -W -f='${Package} ${db:Status-Status}\n' "${packages[@]}" 2>/dev/null)
+    for package in "${packages[@]}"; do
+        if [[ ! -v installed[$package] ]]; then missing+=("$package"); fi
+    done
+}
+
+find_missing
+(( ${#missing[@]} )) || exit 0
+echo "Missing Debian packages: ${missing[*]}" >&2
+[[ ${1-} != --check ]] || exit 1
+echo 'Installing missing packages with APT...' >&2
+umask 022
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends --no-remove "${missing[@]}"
+find_missing
+if (( ${#missing[@]} )); then
+    echo "Installation incomplete: ${missing[*]}" >&2
+    exit 1
+fi

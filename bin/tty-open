@@ -22,6 +22,7 @@ fail() { echo "tty-open: $*" >&2; exit 1; }
 case "$app:${1-}" in
     tty-open:--check)
         missing=0
+        "$root/libexec/packages" --check || missing=1
         for program in startx Xorg xauth xprop setxkbmap dbus-run-session openbox \
             ibus-daemon ibus zenity file python3 realpath setsid setpriv flock firefox-esr evince loupe libreoffice totem gnome-text-editor; do
             if ! command -v "$program" >/dev/null; then
@@ -40,8 +41,12 @@ case "$app:${1-}" in
 esac
 if [[ ${1-} == --help || ${1-} == -h ]]; then usage; exit 0; fi
 (( $# <= 1 )) || fail 'Pass one URL or file. Quote paths containing spaces.'
+[[ -z ${DISPLAY-} && -z ${WAYLAND_DISPLAY-} && $(tty) =~ ^/dev/tty[0-9]+$ ]] ||
+    fail 'Log in on a free console (e.g. Ctrl+Alt+F3) and run before tty-ko.'
+
 arg=${1-}
 if [[ $app == tty-open && -n $arg ]]; then
+    "$root/libexec/packages" route
     app=$("$root/libexec/route" "$arg")
     if [[ $app != web && $arg == -* ]]; then arg=./$arg; fi
 fi
@@ -59,9 +64,7 @@ case "$app:$arg" in
         [[ -f $arg && -r $arg ]] || fail 'File not found or not readable.'
         arg=$(realpath -- "$arg") ;;
 esac
-[[ -z ${DISPLAY-} && -z ${WAYLAND_DISPLAY-} && $(tty) =~ ^/dev/tty[0-9]+$ ]] ||
-    fail 'Log in on a free console (e.g. Ctrl+Alt+F3) and run before tty-ko.'
-
+"$root/libexec/packages" "$app"
 state=${XDG_STATE_HOME:-$HOME/.local/state}/tty-gui
 mkdir -p "$state"
 exec 9>"$state/session.lock"
