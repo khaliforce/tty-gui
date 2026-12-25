@@ -46,7 +46,6 @@ if [[ ${1-} == --help || ${1-} == -h ]]; then usage; exit 0; fi
 
 arg=${1-}
 if [[ $app == tty-open && -n $arg ]]; then
-    "$root/libexec/packages" route
     app=$("$root/libexec/route" "$arg")
     if [[ $app != web && $arg == -* ]]; then arg=./$arg; fi
 fi
@@ -64,7 +63,18 @@ case "$app:$arg" in
         [[ -f $arg && -r $arg ]] || fail 'File not found or not readable.'
         arg=$(realpath -- "$arg") ;;
 esac
-"$root/libexec/packages" "$app"
+case "$app" in
+    tty-open) program=zenity ;;
+    web) program=firefox-esr ;;
+    pdf) program=evince ;;
+    image) program=loupe ;;
+    office) program=libreoffice ;;
+    text) program=gnome-text-editor ;;
+    video) program=totem ;;
+esac
+for cmd in startx "$program"; do
+    command -v "$cmd" >/dev/null || fail "Missing $cmd. Run ./install.sh in the tty-gui repository."
+done
 state=${XDG_STATE_HOME:-$HOME/.local/state}/tty-gui
 mkdir -p "$state"
 exec 9>"$state/session.lock"
@@ -80,5 +90,6 @@ echo 'Press Alt+F4 to close a window. Close the last window to return to the con
 if [[ $app == web ]]; then echo 'Press Ctrl+Q to quit Firefox.'; fi
 if ! startx "$root/libexec/session" 9>&- >"$log" 2>&1; then
     echo "Session failed. See $log" >&2
+    echo 'Run tty-open --check and rerun ./install.sh if dependencies are missing.' >&2
     exit 1
 fi

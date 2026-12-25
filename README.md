@@ -22,10 +22,9 @@ The installer checks all six applications. If packages are missing, it runs
 `sudo apt-get update` and installs the missing packages with `-y --no-remove`.
 APT may request your password. Use `./dependencies.sh` to install dependencies alone.
 
-Each launch checks the selected application and its runtime before starting X.
-The general file chooser checks all six applications because the file type is
-not yet known. If installation fails, the command stops. `tty-open --check`
-only reports missing dependencies and never installs anything.
+Normal launches do not run APT, sudo or dpkg-query. If a program is missing,
+run `tty-open --check` for a read-only diagnosis, then rerun `./install.sh`
+from the repository to restore missing packages.
 
 If you already have a standalone `web` script, use `./install.sh --replace-web`.
 The installer backs up that script outside the checkout and refuses to overwrite

@@ -14,43 +14,21 @@ office=(libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-draw
 text=(gnome-text-editor)
 video=(totem gstreamer1.0-plugins-good gstreamer1.0-libav)
 
-packages=("${core[@]}")
-case "${1:-all}" in
-    route) packages=(python3 "${router[@]}") ;;
-    web) packages+=("${web[@]}") ;;
-    pdf) packages+=("${pdf[@]}") ;;
-    image) packages+=("${image[@]}") ;;
-    office) packages+=("${office[@]}") ;;
-    text) packages+=("${text[@]}") ;;
-    video) packages+=("${video[@]}") ;;
-    all|tty-open|--check)
-        packages+=("${router[@]}" "${web[@]}" "${pdf[@]}" "${image[@]}"
-                   "${office[@]}" "${text[@]}" "${video[@]}") ;;
-    *) exit 2 ;;
-esac
+packages=("${core[@]}" "${router[@]}" "${web[@]}" "${pdf[@]}" "${image[@]}"
+          "${office[@]}" "${text[@]}" "${video[@]}")
 
-find_missing() {
-    local package status
-    local -A installed=()
-    missing=()
-    while read -r package status; do
-        if [[ $status == installed ]]; then installed[$package]=1; fi
-    done < <(dpkg-query -W -f='${Package} ${db:Status-Status}\n' "${packages[@]}" 2>/dev/null)
-    for package in "${packages[@]}"; do
-        if [[ ! -v installed[$package] ]]; then missing+=("$package"); fi
-    done
-}
+declare -A installed=()
+while read -r package status; do
+    if [[ $status == installed ]]; then installed[$package]=1; fi
+done < <(dpkg-query -W -f='${Package} ${db:Status-Status}\n' "${packages[@]}" 2>/dev/null)
 
-find_missing
+missing=()
+for package in "${packages[@]}"; do
+    if [[ ! -v installed[$package] ]]; then missing+=("$package"); fi
+done
 (( ${#missing[@]} )) || exit 0
-echo "Missing Debian packages: ${missing[*]}" >&2
-[[ ${1-} != --check ]] || exit 1
-echo 'Installing missing packages with APT...' >&2
-umask 022
-sudo apt-get update
-sudo apt-get install -y --no-install-recommends --no-remove "${missing[@]}"
-find_missing
-if (( ${#missing[@]} )); then
-    echo "Installation incomplete: ${missing[*]}" >&2
+if [[ ${1-} == --check ]]; then
+    echo "Missing Debian packages: ${missing[*]}" >&2
     exit 1
 fi
+printf '%s\n' "${missing[@]}"

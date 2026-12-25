@@ -20,7 +20,8 @@ class LauncherTests(unittest.TestCase):
                         XDG_RUNTIME_DIR=str(self.home), LC_ALL="C.UTF-8")
         for name, body in {
             "tty": "echo /dev/tty8",
-            "dpkg-query": """shift 2
+            "dpkg-query": """echo query >> "$HOME/query.log"
+shift 2
 for package; do
     if [[ $package != "$MISSING" || -f "$HOME/installed" ]]; then
         echo "$package installed"
@@ -161,22 +162,29 @@ exit "${TEST_EXIT:-0}" """,
         (self.home / "installed").unlink()
         self.invoke("tty-open", "--check", ok=False)
         self.assertFalse(log.exists())
-        csv = self.home / "report.csv"
-        csv.write_text("name,number\nalpha,1\n")
-        self.invoke("tty-open", csv.name)
-        self.assertEqual((self.home / "result").read_text().splitlines()[0], "office")
+        self.invoke(ROOT / "install.sh")
         self.assertIn(" libreoffice-calc\n", log.read_text())
 
-    def test_app_packages(self):
+    def test_no_package_operations_at_launch(self):
         self.invoke(ROOT / "install.sh")
-        for command, package in [
-            ("web", "firefox-esr"), ("pdf", "evince"), ("image", "loupe"),
-            ("office", "libreoffice-writer"), ("text", "gnome-text-editor"),
-            ("video", "totem"), ("tty-open", "zenity"),
-        ]:
+        query = self.home / "query.log"
+        query.unlink()
+        self.env["MISSING"] = "libreoffice-calc"
+        csv = self.home / "report.csv"
+        csv.write_text("name,number\nalpha,1\n")
+        for command in ("web", "pdf", "image", "office", "text", "video", "tty-open"):
+            self.invoke(command)
+        self.invoke("tty-open", csv.name)
+        self.assertEqual((self.home / "result").read_text().splitlines()[0], "office")
+        self.assertFalse(query.exists())
+        self.assertFalse((self.home / "apt.log").exists())
+
+    def test_app_packages(self):
+        for package in ("firefox-esr", "evince", "loupe", "libreoffice-writer",
+                        "gnome-text-editor", "totem", "zenity"):
             self.env["MISSING"] = package
-            self.invoke(command)
-            self.invoke(command)
+            self.invoke(ROOT / "install.sh")
+            self.invoke(ROOT / "install.sh")
             log = self.home / "apt.log"
             self.assertEqual(log.read_text().splitlines(), [
                 "apt-get update",
@@ -186,10 +194,9 @@ exit "${TEST_EXIT:-0}" """,
             (self.home / "installed").unlink()
 
     def test_failed_install(self):
-        self.invoke(ROOT / "install.sh")
         self.env.update(MISSING="libreoffice-calc", FAIL_INSTALL="yes")
-        self.invoke("office", "--calc", ok=False)
-        self.assertFalse((self.home / "result").exists())
+        self.invoke(ROOT / "install.sh", ok=False)
+        self.assertFalse((self.bin / "tty-open").exists())
 
     def test_reject(self):
         self.invoke(ROOT / "install.sh")

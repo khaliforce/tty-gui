@@ -14,7 +14,7 @@ tty-open --check
 
 - Debian 13에서 일반 사용자로 설치하세요. `./install.sh`가 여섯 프로그램의 필수 패키지를 확인합니다.
 - 누락된 패키지가 있으면 `sudo apt-get update` 후 APT로 해당 패키지를 설치합니다. sudo 암호가 필요할 수 있습니다. 설치에 실패하면 실행을 중단합니다.
-- 실행할 때도 선택한 앱과 공통 구성 요소를 확인합니다. 파일을 고르기 전인 `tty-open`은 여섯 프로그램을 모두 확인합니다.
+- 일반 실행 중에는 패키지 조회나 설치를 하지 않습니다. 프로그램이 누락되면 저장소에서 `./install.sh`를 다시 실행하세요.
 - `tty-open --check`는 설치 없이 상태만 확인합니다. 패키지만 설치하려면 `./dependencies.sh`를 실행하세요.
 - 기존 `web` 스크립트가 있으면 `./install.sh --replace-web`으로 백업 후 교체합니다.
 - 명령을 찾지 못하면 `export PATH="$HOME/.local/bin:$PATH"`를 실행하세요.
@@ -74,7 +74,7 @@ video "예제 영상.webm"
 | `tty-open report.csv` | LibreOffice Calc로 표 열기 |
 | `text report.csv` | 구분자를 포함한 원문 편집 |
 
-CSV와 TSV는 `tty-open`에서 항상 LibreOffice Calc로 엽니다. Calc가 없으면 먼저 설치합니다.
+CSV와 TSV는 `tty-open`에서 항상 LibreOffice Calc로 엽니다. Calc가 없으면 저장소에서 `./install.sh`를 다시 실행하세요.
 
 ### OpenDocument
 
