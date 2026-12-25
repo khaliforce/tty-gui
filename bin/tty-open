@@ -23,7 +23,7 @@ fail() { echo "tty-open: $*" >&2; exit 1; }
 case "$app:${1-}" in
     tty-open:--check)
         missing=0
-        "$root/libexec/packages" --check || missing=1
+        "$root/libexec/packages.sh" --check || missing=1
         for program in startx Xorg xauth xprop setxkbmap dbus-run-session openbox \
             ibus-daemon ibus zenity file python3 realpath setsid setpriv flock firefox-esr evince loupe libreoffice totem gnome-text-editor Alhangeul; do
             if ! command -v "$program" >/dev/null; then
@@ -47,7 +47,7 @@ if [[ ${1-} == --help || ${1-} == -h ]]; then usage; exit 0; fi
 
 arg=${1-}
 if [[ $app == tty-open && -n $arg ]]; then
-    app=$("$root/libexec/route" "$arg")
+    app=$("$root/libexec/route.py" "$arg")
     if [[ $app != web && $arg == -* ]]; then arg=./$arg; fi
 fi
 case "$app:$arg" in
@@ -90,7 +90,7 @@ export TTY_GUI_APP=$app TTY_GUI_ARG=$arg TTY_GUI_DIR=$PWD
 log=$state/$app.log
 echo 'Press Alt+F4 to close a window. Close the last window to return to the console.'
 if [[ $app == web ]]; then echo 'Press Ctrl+Q to quit Firefox.'; fi
-if ! startx "$root/libexec/session" 9>&- >"$log" 2>&1; then
+if ! startx "$root/libexec/session.sh" 9>&- >"$log" 2>&1; then
     echo "Session failed. See $log" >&2
     echo 'Run tty-open --check and rerun ./install.sh if dependencies are missing.' >&2
     exit 1

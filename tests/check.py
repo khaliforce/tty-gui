@@ -102,11 +102,18 @@ exit "${TEST_EXIT:-0}" """,
         old = self.home / ".local/lib/tty-gui"
         (old / "bin").mkdir(parents=True)
         (old / ".installed").touch()
+        helpers = old / "libexec"
+        helpers.mkdir()
+        for name in ("packages", "route", "session"):
+            (helpers / name).touch()
         (old / "bin/tty-gui").touch()
         for name in ("web", "tty-gui", "pdf", "video", "office", "image"):
             (self.bin / name).symlink_to(old / "bin/tty-gui")
         (self.bin / "open").write_text("system")
         self.invoke(ROOT / "install.sh")
+        self.assertEqual({p.name for p in helpers.iterdir()},
+                         {"packages.sh", "route.py", "session.sh"})
+        self.assertTrue(all(os.access(p, os.X_OK) for p in helpers.iterdir()))
         self.assertFalse((self.bin / "tty-gui").is_symlink())
         self.assertFalse((old / "bin/tty-gui").exists())
         for name in ("web", "pdf", "video", "office", "image"):
@@ -159,7 +166,7 @@ exit "${TEST_EXIT:-0}" """,
         self.invoke("text", csv.name)
         self.assertEqual((self.home / "result").read_text().splitlines()[0], "text")
         (self.bin / "file").symlink_to("/usr/bin/file")
-        proc = subprocess.run([ROOT / "libexec/route", csv], text=True, check=True,
+        proc = subprocess.run([ROOT / "libexec/route.py", csv], text=True, check=True,
                               env=dict(self.env, PATH=str(self.bin)), capture_output=True)
         self.assertEqual(proc.stdout.strip(), "office")
 

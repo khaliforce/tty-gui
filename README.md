@@ -96,9 +96,9 @@ Save work before quitting. Switching virtual consoles leaves the application run
 ## Layout and local data
 
 - `bin/tty-open` validates the command and starts Xorg. The short commands are symlinks.
-- `libexec/packages` lists the Debian packages required for each application.
-- `libexec/route` selects an application for both the command line and the file chooser.
-- `libexec/session` manages the private D-Bus session, window manager, input method and application.
+- `libexec/packages.sh` lists the Debian packages required for each application.
+- `libexec/route.py` selects an application for both the command line and the file chooser.
+- `libexec/session.sh` manages the private D-Bus session, window manager, input method and application.
 - `config/openbox.xml` controls window placement and keyboard shortcuts for this session.
 - `config/odf.xcu` sets OpenDocument defaults on first use of the dedicated LibreOffice profile.
   Existing documents keep their format. Use **Save As** to convert a copy.

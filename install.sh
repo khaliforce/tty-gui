@@ -27,7 +27,7 @@ done
 bin/tty-open --check
 mkdir -p "$bin" "$dest"/{bin,libexec,config}
 touch "$dest/.installed"
-for f in bin/tty-open libexec/packages libexec/route libexec/session config/openbox.xml config/odf.xcu; do
+for f in libexec/packages.sh libexec/route.py libexec/session.sh config/openbox.xml config/odf.xcu bin/tty-open; do
     mode=700
     if [[ $f == config/* ]]; then mode=600; fi
     install -m "$mode" "$f" "$dest/$f.new"
@@ -44,5 +44,7 @@ done
 if [[ $(readlink "$bin/tty-gui" || :) == "$dest/bin/tty-gui" ]]; then
     unlink "$bin/tty-gui"
 fi
-if [[ -f $dest/bin/tty-gui ]]; then unlink "$dest/bin/tty-gui"; fi
+for old in bin/tty-gui libexec/packages libexec/route libexec/session; do
+    if [[ -f $dest/$old ]]; then unlink "$dest/$old"; fi
+done
 echo "Installed in $bin. Run tty-open --help."

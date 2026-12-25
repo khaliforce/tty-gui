@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-packages=$(./libexec/packages)
+packages=$(./libexec/packages.sh)
 umask 022
 updated=false
 if [[ -n $packages ]]; then
@@ -10,7 +10,7 @@ if [[ -n $packages ]]; then
     sudo apt-get update
     updated=true
     sudo apt-get install -y --no-install-recommends --no-remove "${missing[@]}"
-    ./libexec/packages --check
+    ./libexec/packages.sh --check
 fi
 
 # Alhangeul is distributed by the upstream project, outside Debian's archive.

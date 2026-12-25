@@ -65,7 +65,7 @@ case "$app:$arg" in
         esac
         arg=$(zenity "${picker[@]}") || { rc=$?; if (( rc == 1 )); then exit 0; fi; exit "$rc"; }
         if [[ $app == tty-open ]]; then
-            if ! app=$("$root/libexec/route" "$arg" 2>&1); then
+            if ! app=$("$root/libexec/route.py" "$arg" 2>&1); then
                 zenity --error --no-markup --text="$app"
                 exit 1
             fi
