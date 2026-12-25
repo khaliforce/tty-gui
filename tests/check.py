@@ -20,6 +20,8 @@ class LauncherTests(unittest.TestCase):
                         XDG_RUNTIME_DIR=str(self.home), LC_ALL="C.UTF-8")
         for name, body in {
             "tty": "echo /dev/tty8",
+            "Alhangeul": "exit 1",
+            "curl": "exit 1",
             "dpkg-query": """echo query >> "$HOME/query.log"
 shift 2
 for package; do
@@ -58,6 +60,7 @@ exit "${TEST_EXIT:-0}" """,
         self.assertFalse((self.bin / "office").is_symlink())
         self.assertFalse((self.bin / "image").is_symlink())
         self.assertFalse((self.bin / "text").is_symlink())
+        self.assertFalse((self.bin / "hwp").is_symlink())
 
     def test_launch(self):
         self.invoke(ROOT / "install.sh")
@@ -67,7 +70,12 @@ exit "${TEST_EXIT:-0}" """,
         photo.touch()
         source = self.home / "한글 예제.json"
         source.write_text('{"hello":"한글"}')
+        document = self.home / "한글 문서.hwpx"
+        document.touch()
         for args, app, arg in [
+            (["hwp"], "hwp", ""),
+            (["hwp", "--new"], "hwp", "--new"),
+            (["hwp", document.name], "hwp", str(document)),
             (["web"], "web", "https://google.com/"),
             (["web", "example.org"], "web", "https://example.org"),
             (["web", "http://example.org/?q=a&b=1"], "web", "http://example.org/?q=a&b=1"),
@@ -117,6 +125,8 @@ exit "${TEST_EXIT:-0}" """,
             self.invoke("tty-open", *([name] if name else []))
             self.assertEqual((self.home / "result").read_text().splitlines()[:2], list(expected))
         for name, content, app in [
+            ("한글 문서.HWP", b"", "hwp"),
+            ("document.HwPx", b"PK\x03\x04", "hwp"),
             ("겨울 사진.JPG", b"", "image"),
             ("-sheet.ODS", b"", "office"),
             ("film.webm", b"", "video"),
@@ -139,7 +149,7 @@ exit "${TEST_EXIT:-0}" """,
             path.write_bytes(content)
             self.invoke("tty-open", name)
             self.assertEqual((self.home / "result").read_text().splitlines()[:2], [app, str(path)])
-        for invalid in ("missing.json", "missing.pdf", "/bad/path", "ftp://example.org", "https://", "-P", "."):
+        for invalid in ("missing.hwp", "missing.hwpx", "missing.json", "missing.pdf", "/bad/path", "ftp://example.org", "https://", "-P", "."):
             self.invoke("tty-open", invalid, ok=False)
 
     def test_csv_routing(self):
@@ -172,7 +182,7 @@ exit "${TEST_EXIT:-0}" """,
         self.env["MISSING"] = "libreoffice-calc"
         csv = self.home / "report.csv"
         csv.write_text("name,number\nalpha,1\n")
-        for command in ("web", "pdf", "image", "office", "text", "video", "tty-open"):
+        for command in ("web", "pdf", "image", "office", "text", "video", "hwp", "tty-open"):
             self.invoke(command)
         self.invoke("tty-open", csv.name)
         self.assertEqual((self.home / "result").read_text().splitlines()[0], "office")
@@ -192,6 +202,17 @@ exit "${TEST_EXIT:-0}" """,
             ])
             log.unlink()
             (self.home / "installed").unlink()
+
+    def test_hwp_mime_types(self):
+        self.invoke(ROOT / "install.sh")
+        path = self.home / "document"
+        path.touch()
+        tool = self.bin / "file"
+        for mime in ("application/x-hwp", "application/x-hwpx", "application/x-hwp+zip"):
+            tool.write_text(f"#!/bin/sh\necho {mime}\n")
+            tool.chmod(0o700)
+            self.invoke("tty-open", path.name)
+            self.assertEqual((self.home / "result").read_text().splitlines()[0], "hwp")
 
     def test_failed_install(self):
         self.env.update(MISSING="libreoffice-calc", FAIL_INSTALL="yes")

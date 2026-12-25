@@ -4,7 +4,7 @@ set -euo pipefail
 # Package names are fixed here. File names and URLs never reach APT.
 core=(xinit xserver-xorg-core xserver-xorg-input-libinput xauth x11-utils x11-xkb-utils
       dbus-daemon openbox ibus ibus-hangul ibus-gtk3 ibus-gtk4 fonts-noto-cjk
-      zenity util-linux python3)
+      zenity util-linux python3 curl ca-certificates)
 router=(file python3-gi gir1.2-gtksource-5)
 web=(firefox-esr)
 pdf=(evince)

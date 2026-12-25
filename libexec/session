@@ -46,7 +46,7 @@ for i in {1..30}; do
     sleep .1
 done
 case "$app:$arg" in
-    tty-open:|text:|pdf:|image:|video:|office:--open)
+    tty-open:|hwp:|text:|pdf:|image:|video:|office:--open)
         picker=(--file-selection --filename="$PWD/" --width=920 --height=640)
         case "$app" in
             tty-open) picker+=(--title="Open file") ;;
@@ -56,6 +56,10 @@ case "$app:$arg" in
                     '--file-filter=Images | *.jpg *.JPG *.jpeg *.JPEG *.png *.PNG *.webp *.WEBP *.gif *.GIF *.bmp *.BMP *.svg *.SVG *.tif *.tiff *.avif *.heic'
                     '--file-filter=All files | *') ;;
             text) picker+=(--title='Open text or source code') ;;
+            hwp)
+                picker+=(--title='Open HWP or HWPX'
+                    '--file-filter=HWP / HWPX | *.hwp *.HWP *.hwpx *.HWPX'
+                    '--file-filter=All files | *') ;;
             office) picker+=(--title='Open document') ;;
             video) picker+=(--title='Open video') ;;
         esac
@@ -78,6 +82,12 @@ case "$app" in
             gnome-text-editor --standalone
         else
             gnome-text-editor --standalone "$arg"
+        fi ;;
+    hwp)
+        if [[ $arg == --new ]]; then
+            Alhangeul
+        else
+            Alhangeul "$arg"
         fi ;;
     pdf) evince "$arg" ;;
     image)

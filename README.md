@@ -18,9 +18,15 @@ tty-open --check
 ```
 
 Run the installer as your login user and include `$HOME/.local/bin` in your PATH.
-The installer checks all six applications. If packages are missing, it runs
+The installer checks all seven applications. If packages are missing, it runs
 `sudo apt-get update` and installs the missing packages with `-y --no-remove`.
 APT may request your password. Use `./dependencies.sh` to install dependencies alone.
+
+**Alhangeul is a third-party package.** If `Alhangeul` is missing, the installer
+downloads the [v0.1.5 Debian package](https://github.com/postmelee/alhangeul-tauri/releases/tag/v0.1.5)
+from its publisher on GitHub for amd64 or arm64. It verifies the pinned SHA-256
+digest before invoking APT. Other architectures require a compatible
+`Alhangeul` executable on PATH. This package is separate from Debian's updates.
 
 Normal launches do not run APT, sudo or dpkg-query. If a program is missing,
 run `tty-open --check` for a read-only diagnosis, then rerun `./install.sh`
@@ -50,6 +56,8 @@ terminal or multiplexer. The launcher rejects SSH and desktop terminal sessions.
 | `office --impress` | New presentation (.odp) |
 | `office --draw` or `office --math` | New drawing (.odg) or formula (.odf) |
 | `office --open` or `office "notes.odt"` | Choose a document or open it directly |
+| `hwp` or `hwp "notes.hwpx"` | Choose or open an HWP/HWPX file in Alhangeul |
+| `hwp --new` | Start Alhangeul without a file. Press Alt+N to create a document |
 | `text` or `text "settings.json"` | Choose a file or open it in GNOME Text Editor |
 | `text --new` | Start a blank document |
 | `video` or `video "demo.webm"` | Choose or play a video in Totem |
@@ -67,8 +75,12 @@ GNOME Text Editor. It checks the installed GtkSourceView 5 language definitions.
 CSV and TSV files always open in LibreOffice Calc through `tty-open`.
 Use `text report.csv` to edit the raw file explicitly. Debian's `edit` command stays unchanged.
 
+`tty-open` opens .hwp and .hwpx files in Alhangeul. At first launch, choose
+whether to use local fonts. Keep a copy of documents with complex formatting
+until you have checked the saved file.
+
 On upgrade, `tty-open` replaces the old `tty-gui` command. Use `tty-open --help`
-for usage. The system `open` command and the six shortcuts stay available.
+for usage. The system `open` command and the seven shortcuts stay available.
 
 | Key | Action |
 | --- | --- |

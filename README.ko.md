@@ -12,12 +12,17 @@ cd tty-gui
 tty-open --check
 ```
 
-- Debian 13에서 일반 사용자로 설치하세요. `./install.sh`가 여섯 프로그램의 필수 패키지를 확인합니다.
+- Debian 13에서 일반 사용자로 설치하세요. `./install.sh`가 일곱 프로그램의 필수 패키지를 확인합니다.
 - 누락된 패키지가 있으면 `sudo apt-get update` 후 APT로 해당 패키지를 설치합니다. sudo 암호가 필요할 수 있습니다. 설치에 실패하면 실행을 중단합니다.
 - 일반 실행 중에는 패키지 조회나 설치를 하지 않습니다. 프로그램이 누락되면 저장소에서 `./install.sh`를 다시 실행하세요.
 - `tty-open --check`는 설치 없이 상태만 확인합니다. 패키지만 설치하려면 `./dependencies.sh`를 실행하세요.
 - 기존 `web` 스크립트가 있으면 `./install.sh --replace-web`으로 백업 후 교체합니다.
 - 명령을 찾지 못하면 `export PATH="$HOME/.local/bin:$PATH"`를 실행하세요.
+
+**알한글은 외부 배포 패키지입니다.** 설치 시 `Alhangeul` 실행 파일이 없으면
+[개발자의 GitHub 릴리스](https://github.com/postmelee/alhangeul-tauri/releases/tag/v0.1.5)에서
+amd64 또는 arm64용 0.1.5 버전을 내려받습니다. SHA-256을 확인한 뒤 APT로 설치합니다.
+다른 아키텍처는 호환되는 실행 파일을 별도로 준비해야 합니다. Debian 저장소를 통한 자동 업데이트 대상은 아닙니다.
 
 ## 사용법
 
@@ -34,12 +39,13 @@ tty-open --check
 tty-open
 tty-open "여행 사진.jpg"
 tty-open "회의 자료.odp"
+tty-open "안내문.hwpx"
 tty-open example.org
 tty-open --help
 ```
 
 이전 `tty-gui` 명령은 업데이트하면 `tty-open`으로 교체됩니다.
-시스템 `open` 명령과 아래 여섯 단축 명령은 그대로 쓸 수 있습니다.
+시스템 `open` 명령과 아래 일곱 단축 명령은 그대로 쓸 수 있습니다.
 
 ```sh
 web
@@ -53,6 +59,9 @@ office "업무 일지.odt"
 text
 text "설정 파일.json"
 text --new
+hwp
+hwp "한글 문서.hwp"
+hwp --new
 video
 video "예제 영상.webm"
 ```
@@ -60,6 +69,12 @@ video "예제 영상.webm"
 `web`은 주소를 생략하면 Google을 엽니다. `pdf`, `image`, `text`, `office --open`, `video`는
 현재 폴더에서 파일을 선택할 수 있어 콘솔에 한글 파일명을 입력할 필요가 없습니다.
 `image`는 Loupe로 사진을 열고, `video`는 Totem으로 동영상을 재생합니다.
+
+### 한글 문서
+
+`tty-open`은 HWP와 HWPX를 알한글로 엽니다. `hwp`만 입력하면 현재 폴더에서 파일을 고를 수 있습니다.
+`hwp --new`로 편집기를 연 다음 **Alt+N**으로 새 문서를 만듭니다.
+첫 실행 시 로컬 글꼴 사용 여부를 선택하세요. 복잡한 서식이 있는 문서는 복사본으로 저장한 뒤 결과를 확인하세요.
 
 ### 텍스트와 표
 

@@ -16,6 +16,7 @@ from gi.repository import Gio, GtkSource
 TABLES = {"csv", "tsv"}
 EXTENSIONS = {
     "pdf": {"pdf"},
+    "hwp": {"hwp", "hwpx"},
     "image": set("jpg jpeg png webp gif bmp svg tif tiff avif heic heif jxl ico".split()),
     "video": set("mp4 m4v webm mkv avi mov mpg mpeg ogv wmv flv".split()),
     "office": set("odt ods odp odg odf ott ots otp doc docx xls xlsx ppt pptx rtf".split()),
@@ -31,6 +32,9 @@ def file_app(path):
     ).strip()
     if mime == "application/pdf":
         return "pdf"
+    if mime in {"application/x-hwp", "application/x-hwpx", "application/x-hwp+zip",
+                "application/hwp", "application/vnd.hancom.hwp", "application/vnd.hancom.hwpx"}:
+        return "hwp"
     if mime.startswith("image/"):
         return "image"
     if mime.startswith("video/"):

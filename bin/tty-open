@@ -9,6 +9,7 @@ usage() {
   web [URL]                          Firefox ESR (default: https://google.com/)
   pdf [FILE]                         Evince
   image [FILE]                       Image Viewer (Loupe)
+  hwp [FILE|--new]                   Alhangeul (HWP/HWPX, Alt+N for a new document)
   office [FILE|--open]               LibreOffice (default: Writer)
   office --writer|--calc|--impress|--draw|--math    New OpenDocument file
   text [FILE|--new]                  GNOME Text Editor (default: file chooser)
@@ -24,7 +25,7 @@ case "$app:${1-}" in
         missing=0
         "$root/libexec/packages" --check || missing=1
         for program in startx Xorg xauth xprop setxkbmap dbus-run-session openbox \
-            ibus-daemon ibus zenity file python3 realpath setsid setpriv flock firefox-esr evince loupe libreoffice totem gnome-text-editor; do
+            ibus-daemon ibus zenity file python3 realpath setsid setpriv flock firefox-esr evince loupe libreoffice totem gnome-text-editor Alhangeul; do
             if ! command -v "$program" >/dev/null; then
                 echo "Missing: $program"; missing=1
             fi
@@ -36,7 +37,7 @@ case "$app:${1-}" in
         (( missing == 0 )) || exit 1
         echo 'All required programs found.'
         exit 0 ;;
-    tty-open:*|text:*|web:*|pdf:*|image:*|office:*|video:*) ;;
+    tty-open:*|hwp:*|text:*|web:*|pdf:*|image:*|office:*|video:*) ;;
     *) usage >&2; exit 2 ;;
 esac
 if [[ ${1-} == --help || ${1-} == -h ]]; then usage; exit 0; fi
@@ -50,7 +51,7 @@ if [[ $app == tty-open && -n $arg ]]; then
     if [[ $app != web && $arg == -* ]]; then arg=./$arg; fi
 fi
 case "$app:$arg" in
-    tty-open:|text:|text:--new) ;;
+    tty-open:|hwp:|hwp:--new|text:|text:--new) ;;
     web:) arg=https://google.com/ ;;
     web:*)
         [[ $arg != -* && $arg != *[[:space:]]* ]] || fail 'Invalid URL.'
@@ -68,6 +69,7 @@ case "$app" in
     web) program=firefox-esr ;;
     pdf) program=evince ;;
     image) program=loupe ;;
+    hwp) program=Alhangeul ;;
     office) program=libreoffice ;;
     text) program=gnome-text-editor ;;
     video) program=totem ;;
