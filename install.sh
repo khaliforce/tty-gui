@@ -8,15 +8,16 @@ fi
 cd "$(dirname "$0")"
 dest=$HOME/.local/lib/tty-gui
 bin=$HOME/.local/bin
-commands=(tty-gui web pdf image office video)
-bin/tty-gui --check
+commands=(tty-open web pdf image office video)
+bin/tty-open --check
 if [[ -e $dest && ! -f $dest/.installed || -L $dest ]]; then
     echo "Unmanaged install directory: $dest" >&2; exit 1
 fi
 for cmd in "${commands[@]}"; do
     path=$bin/$cmd
     if [[ -e $path || -L $path ]]; then
-        if [[ $(readlink "$path" || :) == "$dest/bin/tty-gui" ]]; then continue; fi
+        target=$(readlink "$path" || :)
+        if [[ $target == "$dest/bin/tty-open" || $target == "$dest/bin/tty-gui" ]]; then continue; fi
         if [[ $cmd == web && ${1-} == --replace-web && -f $path && ! -L $path && ! -e $dest/web.original ]]; then
             continue
         fi
@@ -25,7 +26,7 @@ for cmd in "${commands[@]}"; do
 done
 mkdir -p "$bin" "$dest"/{bin,libexec,config}
 touch "$dest/.installed"
-for f in bin/tty-gui libexec/session config/openbox.xml config/odf.xcu; do
+for f in bin/tty-open libexec/route libexec/session config/openbox.xml config/odf.xcu; do
     mode=700
     if [[ $f == config/* ]]; then mode=600; fi
     install -m "$mode" "$f" "$dest/$f.new"
@@ -36,6 +37,11 @@ if [[ -f $bin/web && ! -L $bin/web ]]; then
     echo "Previous web saved at $dest/web.original"
 fi
 for cmd in "${commands[@]}"; do
-    if [[ ! -L $bin/$cmd ]]; then ln -s "$dest/bin/tty-gui" "$bin/$cmd"; fi
+    ln -sfnT "$dest/bin/tty-open" "$bin/$cmd"
 done
-echo "Installed in $bin. Run tty-gui --help."
+# Retire only the previous launcher managed by this installer.
+if [[ $(readlink "$bin/tty-gui" || :) == "$dest/bin/tty-gui" ]]; then
+    unlink "$bin/tty-gui"
+fi
+if [[ -f $dest/bin/tty-gui ]]; then unlink "$dest/bin/tty-gui"; fi
+echo "Installed in $bin. Run tty-open --help."

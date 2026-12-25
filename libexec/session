@@ -46,9 +46,10 @@ for i in {1..30}; do
     sleep .1
 done
 case "$app:$arg" in
-    pdf:|image:|video:|office:--open)
+    tty-open:|pdf:|image:|video:|office:--open)
         picker=(--file-selection --filename="$PWD/" --width=920 --height=640)
         case "$app" in
+            tty-open) picker+=(--title="Open file") ;;
             pdf) picker+=(--title='Open PDF' '--file-filter=PDF | *.pdf *.PDF') ;;
             image)
                 picker+=(--title='Open image'
@@ -58,6 +59,12 @@ case "$app:$arg" in
             video) picker+=(--title='Open video') ;;
         esac
         arg=$(zenity "${picker[@]}") || { rc=$?; if (( rc == 1 )); then exit 0; fi; exit "$rc"; }
+        if [[ $app == tty-open ]]; then
+            if ! app=$("$root/libexec/route" "$arg" 2>&1); then
+                zenity --error --no-markup --text="$app"
+                exit 1
+            fi
+        fi
         ;;
 esac
 case "$app" in

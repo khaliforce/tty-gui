@@ -3,8 +3,11 @@ set -eu
 dest=$HOME/.local/lib/tty-gui
 bin=$HOME/.local/bin
 [[ -f $dest/.installed && ! -L $dest ]] || { echo 'No tty-gui installation found.'; exit 0; }
-for cmd in tty-gui web pdf image office video; do
-    if [[ $(readlink "$bin/$cmd" || :) == "$dest/bin/tty-gui" ]]; then unlink "$bin/$cmd"; fi
+for cmd in tty-open tty-gui web pdf image office video; do
+    target=$(readlink "$bin/$cmd" || :)
+    if [[ $target == "$dest/bin/tty-open" || $target == "$dest/bin/tty-gui" ]]; then
+        unlink "$bin/$cmd"
+    fi
 done
 if [[ -f $dest/web.original ]]; then
     if [[ -e $bin/web || -L $bin/web ]]; then
@@ -12,7 +15,7 @@ if [[ -f $dest/web.original ]]; then
     fi
     mv "$dest/web.original" "$bin/web"
 fi
-for file in bin/tty-gui config/openbox.xml config/odf.xcu libexec/session .installed;do
+for file in bin/tty-open bin/tty-gui libexec/route config/openbox.xml config/odf.xcu libexec/session .installed;do
     if [[ -f $dest/$file ]]; then unlink "$dest/$file"; fi
 done
 rmdir "$dest"/{bin,config,libexec} "$dest"

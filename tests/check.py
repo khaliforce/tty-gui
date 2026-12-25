@@ -57,11 +57,11 @@ exit "${TEST_EXIT:-0}" """,
             (["web", "http://example.org/?q=a&b=1"], "web", "http://example.org/?q=a&b=1"),
             (["office", file.name], "office", str(file)),
             (["office", "--calc"], "office", "--calc"),
-            (["tty-gui", "office", "--open"], "office", "--open"),
+            (["office", "--open"], "office", "--open"),
             (["pdf"], "pdf", ""),
             (["image"], "image", ""),
             (["image", photo.name], "image", str(photo)),
-            (["tty-gui", "image", str(photo)], "image", str(photo)),
+            (["tty-open", str(photo)], "image", str(photo)),
             (["video"], "video", ""),
         ]:
             self.invoke(*args)
@@ -70,6 +70,48 @@ exit "${TEST_EXIT:-0}" """,
         self.env["TEST_EXIT"] = "1"
         self.invoke("web", ok=False)
         self.assertFalse(list(self.home.glob("xauth_*")))
+
+    def test_upgrade(self):
+        old = self.home / ".local/lib/tty-gui"
+        (old / "bin").mkdir(parents=True)
+        (old / ".installed").touch()
+        (old / "bin/tty-gui").touch()
+        for name in ("web", "tty-gui", "pdf", "video", "office", "image"):
+            (self.bin / name).symlink_to(old / "bin/tty-gui")
+        (self.bin / "open").write_text("system")
+        self.invoke(ROOT / "install.sh")
+        self.assertFalse((self.bin / "tty-gui").is_symlink())
+        self.assertFalse((old / "bin/tty-gui").exists())
+        for name in ("web", "pdf", "video", "office", "image"):
+            self.assertTrue((self.bin / name).samefile(self.bin / "tty-open"))
+        self.invoke(ROOT / "uninstall.sh")
+        self.assertEqual((self.bin / "open").read_text(), "system")
+
+    def test_auto_open(self):
+        self.invoke(ROOT / "install.sh")
+        for name, expected in [
+            ("", ("tty-open", "")),
+            ("example.org", ("web", "https://example.org")),
+            ("localhost:8080/a", ("web", "https://localhost:8080/a")),
+            ("https://example.org/report.pdf?a=1&b=2", ("web", "https://example.org/report.pdf?a=1&b=2")),
+        ]:
+            self.invoke("tty-open", *([name] if name else []))
+            self.assertEqual((self.home / "result").read_text().splitlines()[:2], list(expected))
+        for name, content, app in [
+            ("겨울 사진.JPG", b"", "image"),
+            ("-sheet.ODS", b"", "office"),
+            ("film.webm", b"", "video"),
+            ("notes.PDF", b"", "pdf"),
+            ("no-extension", b"%PDF-1.7\\n", "pdf"),
+            ("misleading.png", b"%PDF-1.7\\n", "pdf"),
+            ("example.org", b"local text\\n", "office"),
+        ]:
+            path = self.home / name
+            path.write_bytes(content)
+            self.invoke("tty-open", name)
+            self.assertEqual((self.home / "result").read_text().splitlines()[:2], [app, str(path)])
+        for invalid in ("missing.pdf", "/bad/path", "ftp://example.org", "https://", "-P", "."):
+            self.invoke("tty-open", invalid, ok=False)
 
     def test_reject(self):
         self.invoke(ROOT / "install.sh")

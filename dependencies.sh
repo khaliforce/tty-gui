@@ -6,4 +6,4 @@ sudo apt-get install --no-install-recommends \
   dbus-daemon openbox ibus ibus-hangul ibus-gtk3 ibus-gtk4 fonts-noto-cjk zenity \
   firefox-esr evince loupe libreoffice-writer libreoffice-calc libreoffice-impress \
   libreoffice-draw libreoffice-math libreoffice-gtk3 libreoffice-l10n-ko totem gstreamer1.0-plugins-good \
-  gstreamer1.0-libav python3 util-linux
+  gstreamer1.0-libav file python3 util-linux

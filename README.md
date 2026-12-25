@@ -15,7 +15,7 @@ git clone https://github.com/khaliforce/tty-gui.git
 cd tty-gui
 ./dependencies.sh
 ./install.sh
-tty-gui --check
+tty-open --check
 ```
 
 Only the dependency installer needs sudo. Skip that step if you already have
@@ -34,6 +34,9 @@ terminal or multiplexer. The launcher rejects SSH and desktop terminal sessions.
 
 | Command | Action |
 | --- | --- |
+| **`tty-open`** | Choose a file in the current directory and open its matching application |
+| `tty-open "field notes.pdf"` | Detect a local file by content and extension |
+| `tty-open example.org` | Open a URL in Firefox |
 | `web` | Open Google in Firefox ESR |
 | `web example.org` | Open a domain or an HTTP(S) URL |
 | `pdf` or `pdf "field notes.pdf"` | Choose a PDF or read it in Evince |
@@ -46,8 +49,15 @@ terminal or multiplexer. The launcher rejects SSH and desktop terminal sessions.
 | `video` or `video "demo.webm"` | Choose or play a video in Totem |
 
 File choosers start in the current directory. Quote paths with spaces and URLs
-with shell characters. Bare domains use HTTPS. You can also use `tty-gui web`
-or `tty-gui office --calc`. Only one session can run per user at a time.
+with shell characters. Bare domains use HTTPS. Only one session can run per user at a time.
+
+`tty-open` checks local files first. A recognized PDF, image, video or office
+MIME type takes priority over the extension. HTTP(S) links open in Firefox even
+when they end in a file extension. Use an explicit URL for ambiguous domains
+such as `https://example.mov`. Unsupported files are never executed.
+
+On upgrade, `tty-open` replaces the old `tty-gui` command. Use `tty-open --help`
+for usage. The system `open` command and the five shortcuts stay available.
 
 | Key | Action |
 | --- | --- |
@@ -62,7 +72,8 @@ Save work before quitting. Switching virtual consoles leaves the application run
 
 ## Layout and local data
 
-- `bin/tty-gui` validates the command and starts Xorg. The short commands are symlinks.
+- `bin/tty-open` validates the command and starts Xorg. The short commands are symlinks.
+- `libexec/route` selects an application for both the command line and the file chooser.
 - `libexec/session` manages the private D-Bus session, window manager, input method and application.
 - `config/openbox.xml` controls window placement and keyboard shortcuts for this session.
 - `config/odf.xcu` sets OpenDocument defaults on first use of the dedicated LibreOffice profile.

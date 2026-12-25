@@ -10,7 +10,7 @@ git clone https://github.com/khaliforce/tty-gui.git
 cd tty-gui
 ./dependencies.sh
 ./install.sh
-tty-gui --check
+tty-open --check
 ```
 
 - Debian 13 기준입니다. 필요한 패키지가 이미 있으면 `./dependencies.sh`는 생략하세요.
@@ -23,6 +23,22 @@ tty-gui --check
 **Ctrl+Alt+F3** 등으로 빈 가상 콘솔에 로그인한 뒤 바로 실행하세요.
 다른 콘솔에서 실행 중인 작업은 그대로 둬도 됩니다.
 한 사용자당 한 번에 한 세션을 지원합니다.
+
+`tty-open`을 실행하면 현재 폴더에서 파일을 고를 수 있습니다.
+파일을 지정하면 내용과 확장자로 프로그램을 선택하고, 인터넷 주소는 Firefox로 엽니다.
+파일과 도메인 이름이 같으면 기존 파일을 우선합니다. 웹 주소를 명확히 지정하려면
+`https://`를 붙이세요.
+
+```sh
+tty-open
+tty-open "여행 사진.jpg"
+tty-open "회의 자료.odp"
+tty-open example.org
+tty-open --help
+```
+
+이전 `tty-gui` 명령은 업데이트하면 `tty-open`으로 교체됩니다.
+시스템 `open` 명령과 아래 다섯 단축 명령은 그대로 쓸 수 있습니다.
 
 ```sh
 web

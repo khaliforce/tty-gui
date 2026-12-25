@@ -3,30 +3,26 @@ set -euo pipefail
 umask 077
 root=$(dirname "$(dirname "$(readlink -f "$0")")")
 app=${0##*/}
-if [[ $app == tty-gui ]]; then
-    app=${1:-help}
-    if (( $# )); then shift; fi
-fi
 usage() {
     cat <<'HELP'
+  tty-open [FILE|URL]                Choose a file or open it with the matching app
   web [URL]                          Firefox ESR (default: https://google.com/)
   pdf [FILE]                         Evince
   image [FILE]                       Image Viewer (Loupe)
   office [FILE|--open]               LibreOffice (default: Writer)
   office --writer|--calc|--impress|--draw|--math    New OpenDocument file
   video [FILE]                       Videos (Totem)
-  tty-gui --check                    Check installed programs
+  tty-open --check                    Check installed programs
 Run from a local text console. Press Alt+F4 to close a window.
 HELP
 }
-fail() { echo "tty-gui: $*" >&2; exit 1; }
+fail() { echo "tty-open: $*" >&2; exit 1; }
 
-case "$app" in
-    help|-h|--help) usage; exit 0 ;;
-    --check)
+case "$app:${1-}" in
+    tty-open:--check)
         missing=0
         for program in startx Xorg xauth xprop setxkbmap dbus-run-session openbox \
-            ibus-daemon ibus zenity python3 realpath setsid setpriv flock firefox-esr evince loupe libreoffice totem; do
+            ibus-daemon ibus zenity file python3 realpath setsid setpriv flock firefox-esr evince loupe libreoffice totem; do
             if ! command -v "$program" >/dev/null; then
                 echo "Missing: $program"; missing=1
             fi
@@ -35,13 +31,18 @@ case "$app" in
         (( missing == 0 )) || exit 1
         echo 'All required programs found.'
         exit 0 ;;
-    web|pdf|image|office|video) ;;
+    tty-open:*|web:*|pdf:*|image:*|office:*|video:*) ;;
     *) usage >&2; exit 2 ;;
 esac
 if [[ ${1-} == --help || ${1-} == -h ]]; then usage; exit 0; fi
 (( $# <= 1 )) || fail 'Pass one URL or file. Quote paths containing spaces.'
 arg=${1-}
+if [[ $app == tty-open && -n $arg ]]; then
+    app=$("$root/libexec/route" "$arg")
+    if [[ $app != web && $arg == -* ]]; then arg=./$arg; fi
+fi
 case "$app:$arg" in
+    tty-open:) ;;
     web:) arg=https://google.com/ ;;
     web:*)
         [[ $arg != -* && $arg != *[[:space:]]* ]] || fail 'Invalid URL.'

@@ -1,0 +1,78 @@
+#!/usr/bin/python3
+"""Return one launcher name for a local file or a web address."""
+import ipaddress
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+from urllib.parse import urlsplit
+
+EXTENSIONS = {
+    "pdf": {"pdf"},
+    "image": set("jpg jpeg png webp gif bmp svg tif tiff avif heic heif jxl ico".split()),
+    "video": set("mp4 m4v webm mkv avi mov mpg mpeg ogv wmv flv ts".split()),
+    "office": set("odt ods odp odg odf ott ots otp doc docx xls xlsx ppt pptx rtf csv tsv txt".split()),
+}
+
+
+def file_app(path):
+    if not path.is_file() or not os.access(path, os.R_OK):
+        sys.exit("A readable file is required.")
+    mime = subprocess.check_output(
+        ["file", "-b", "--mime-type", "--", str(path)], text=True
+    ).strip()
+    if mime == "application/pdf":
+        return "pdf"
+    if mime.startswith("image/"):
+        return "image"
+    if mime.startswith("video/"):
+        return "video"
+    if mime.startswith(("application/vnd.oasis.opendocument.",
+                        "application/vnd.openxmlformats-officedocument.",
+                        "application/vnd.ms-excel", "application/vnd.ms-powerpoint")) \
+            or mime in {"application/msword", "application/rtf", "text/rtf"}:
+        return "office"
+    ext = path.suffix[1:].lower()
+    for app, types in EXTENSIONS.items():
+        if ext in types:
+            return app
+    if mime in ("text/plain", "text/csv"):
+        return "office"
+    sys.exit("Unsupported file type.")
+
+
+def is_web_address(value):
+    if re.search(r"[\s\\\x00-\x1f]", value):
+        return False
+    explicit = value.lower().startswith(("http://", "https://"))
+    try:
+        url = urlsplit(value if explicit else "https://" + value)
+        host = url.hostname
+        if not host or url.username is not None or url.port == 0:
+            return False
+        if not explicit and any(host.rsplit(".", 1)[-1] in group for group in EXTENSIONS.values()):
+            return False
+        try:
+            ipaddress.ip_address(host)
+            return True
+        except ValueError:
+            labels = host.encode("idna").decode().rstrip(".").split(".")
+            if not explicit and host != "localhost" and len(labels) < 2:
+                return False
+            return all(re.fullmatch(r"(?!-)[a-z0-9-]{1,63}(?<!-)", s) for s in labels)
+    except ValueError:
+        return False
+
+
+def route(value):
+    path = Path(value)
+    if os.path.lexists(path):
+        return file_app(path)
+    if is_web_address(value):
+        return "web"
+    sys.exit("File not found or invalid web address.")
+
+
+if __name__ == "__main__":
+    print(route(sys.argv[1]))
