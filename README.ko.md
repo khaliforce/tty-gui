@@ -1,7 +1,22 @@
-# tty-gui 사용법
+# tty-gui — Linux 텍스트 콘솔에서 파일과 웹사이트 열기
 
-텍스트 모드로 부팅한 Debian에서 필요한 프로그램을 실행하는 동안만 그래픽 환경을 사용합니다.
-프로그램을 종료하면 명령을 입력한 콘솔로 돌아옵니다. 기본 부팅 모드는 바뀌지 않습니다.
+[English](README.md) · [사용법](#사용법)
+
+Debian 로컬 콘솔에서 `tty-open`을 실행해 파일을 고르거나 경로와 URL을 바로 입력하세요. 앱을 사용하는 동안만 Xorg, Openbox와 한글 입력기 IBus를 실행합니다. 앱을 닫으면 같은 셸로 돌아오고 기본 부팅 모드는 그대로 유지됩니다.
+
+## 주요 기능과 개선 사항
+
+- **명령 하나로 앱 7개 실행** — 웹은 Firefox, PDF는 Evince, 사진은 Loupe, 동영상은 Totem으로 엽니다. 파일 선택 창은 현재 디렉터리에서 시작합니다.
+- **문서와 스프레드시트 편집** — LibreOffice에서 OpenDocument 문서를 만들고 CSV와 TSV는 Calc로 엽니다. HWP와 HWPX는 알한글로 편집합니다.
+- **소스 코드와 설정 파일 편집** — JSON, 설정 파일, 소스 코드를 GNOME 텍스트 편집기로 엽니다. 설치된 GtkSourceView 언어 정의를 활용해 파일 형식을 판별합니다.
+- **한글과 한자 입력** — 104키 키보드에서는 오른쪽 Alt로 한영을 전환하고 오른쪽 Ctrl이나 F9로 한자 변환을 요청합니다. 다른 콘솔에서 [tty-ko](https://github.com/khaliforce/tty-ko/blob/main/README.ko.md)를 계속 사용할 수 있습니다.
+- **설치할 때 의존성 확인** — 설치 스크립트가 앱 7개를 확인하고 누락된 패키지를 설치합니다. 평소에는 sudo나 APT 없이 실행하며 `tty-open --check`로 상태를 점검할 수 있습니다.
+
+```sh
+tty-open example.org
+tty-open "회의 자료.pdf"
+tty-open settings.json
+```
 
 ## 설치
 

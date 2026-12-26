@@ -1,10 +1,22 @@
-# tty-gui
+# tty-gui — Open files and websites from a Linux text console
 
-Launch a graphical application from a Linux text console. Each session starts
-Xorg, Openbox and IBus Hangul. Quit the application to return to the same shell.
-The system keeps its existing boot target.
+[한국어](README.ko.md) · [Commands](#commands) · [Verification](#verification)
 
-[한국어 사용법](README.ko.md) · [Commands](#commands) · [Verification](#verification)
+Run `tty-open` on a local Debian console to choose a file, or pass a path or URL directly. The launcher starts Xorg, Openbox and IBus Hangul for the application. Quit the app to return to the same shell. Your boot target stays unchanged.
+
+## What you can do
+
+- **Use one command for seven applications.** Open a web page in Firefox, a PDF in Evince, a photo in Loupe or a video in Totem. The file chooser starts in your current directory.
+- **Work with documents.** Create OpenDocument files in LibreOffice, open CSV and TSV in Calc, and edit HWP and HWPX in Alhangeul.
+- **Edit source code and settings.** JSON, configuration files and source files open in GNOME Text Editor. The launcher checks installed GtkSourceView language definitions.
+- **Type Korean without a desktop login.** Right Alt toggles Hangul on a 104-key keyboard. Right Ctrl or F9 requests Hanja conversion. You can keep [tty-ko](https://github.com/khaliforce/tty-ko) running on another console.
+- **Install dependencies once.** The installer checks all seven apps. Normal launches run without sudo or APT. Use `tty-open --check` to diagnose missing packages.
+
+```sh
+tty-open example.org
+tty-open "field notes.pdf"
+tty-open settings.json
+```
 
 ## Install
 
