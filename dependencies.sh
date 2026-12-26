@@ -18,6 +18,7 @@ if command -v Alhangeul >/dev/null; then exit 0; fi
 version=0.1.5
 arch=$(dpkg --print-architecture)
 case $arch in
+    riscv64) echo 'Skipping Alhangeul on riscv64.'; exit 0 ;;
     amd64) digest=d4e499d1bbb863d60eb2a1ca4cbf2aad1f4525ec39871c83c393e8755732f173 ;;
     arm64) digest=3d3448ae99671523a2c65a8f8c3775e16c9b58b5e6fda6b4dc2d093428986ef4 ;;
     *) echo "No Alhangeul package for $arch." >&2; exit 1 ;;

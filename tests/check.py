@@ -1,5 +1,6 @@
 """Run as an ordinary user. No X server, network, or real profile is used."""
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -47,6 +48,29 @@ exit "${TEST_EXIT:-0}" """,
     def invoke(self, *args, ok=True):
         proc = subprocess.run(args, cwd=self.home, env=self.env, capture_output=True)
         self.assertEqual(proc.returncode == 0, ok, proc.stderr.decode())
+
+    def test_riscv64_without_optional_apps(self):
+        script = self.bin / "dpkg"
+        script.write_text("#!/bin/sh\necho riscv64\n")
+        script.chmod(0o700)
+        for name in ("Alhangeul", "microsoft-edge-stable"):
+            (self.bin / name).unlink()
+        # Keep host installations of the two optional applications out of this test.
+        tools = ("dirname readlink mkdir install mv ln touch sed cat flock mktemp unlink "
+                 "Xorg xauth xprop setxkbmap dbus-run-session openbox ibus-daemon ibus "
+                 "zenity file python3 realpath setsid setpriv firefox-esr evince loupe "
+                 "libreoffice totem gnome-text-editor")
+        for name in tools.split():
+            (self.bin / name).symlink_to(shutil.which(name, path="/usr/bin:/bin"))
+        self.env["PATH"] = str(self.bin)
+        self.invoke(ROOT / "install.sh")
+        self.invoke("tty-open", "--check")
+        self.assertFalse((self.bin / "hwp").is_symlink())
+        self.assertFalse((self.bin / "edge").is_symlink())
+        (self.home / "sample.hwpx").touch()
+        self.invoke("tty-open", "sample.hwpx", ok=False)
+        self.invoke("tty-open", "example.org")
+        self.assertEqual((self.home / "result").read_text().splitlines()[0], "web")
 
     def test_install_restore(self):
         old = self.bin / "web"

@@ -103,6 +103,12 @@ case "$app" in
         fi
         [[ -n $arg ]] || arg=--writer
         uri=$(python3 -c 'import pathlib,sys; print(pathlib.Path(sys.argv[1]).resolve().as_uri())' "$profile")
+        # Only use the locally tested C906 UNO bridge with the exact matching packages.
+        bridge="$HOME/.local/opt/tty-gui/lo-riscv64"
+        if [[ $HOSTTYPE == riscv64 && -r $bridge/hashes ]] &&
+                sha256sum --check --status "$bridge/hashes"; then
+            export LD_LIBRARY_PATH="$bridge${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        fi
         SAL_USE_VCLPLUGIN=gtk3 libreoffice "-env:UserInstallation=$uri" --nologo "$arg" ;;
     video) totem "$arg" ;;
     *) exit 2 ;;

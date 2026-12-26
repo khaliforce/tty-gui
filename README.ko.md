@@ -6,12 +6,12 @@ Debian 로컬 콘솔에서 `tty-open`을 실행해 파일을 고르거나 경로
 
 ## 주요 기능과 개선 사항
 
-- **명령 하나로 앱 7개 실행** — 웹은 Firefox, PDF는 Evince, 사진은 Loupe, 동영상은 Totem으로 엽니다. 파일 선택 창은 현재 디렉터리에서 시작합니다.
+- **명령 하나로 최대 7개 앱 실행** — 웹은 Firefox, PDF는 Evince, 사진은 Loupe, 동영상은 Totem으로 엽니다. 파일 선택 창은 현재 디렉터리에서 시작합니다.
 - **Edge 별도 실행** — Microsoft Edge Stable이 설치되어 있으면 `edge`로 Google을, `edge example.org`로 원하는 사이트를 엽니다. `web`과 `tty-open`은 계속 Firefox를 사용합니다.
 - **문서와 스프레드시트 편집** — LibreOffice에서 OpenDocument 문서를 만들고 CSV와 TSV는 Calc로 엽니다. HWP와 HWPX는 알한글로 편집합니다.
 - **소스 코드와 설정 파일 편집** — JSON, 설정 파일, 소스 코드를 GNOME 텍스트 편집기로 엽니다. 설치된 GtkSourceView 언어 정의를 활용해 파일 형식을 판별합니다.
 - **한글과 한자 입력** — 104키 키보드에서는 오른쪽 Alt로 한영을 전환하고 오른쪽 Ctrl이나 F9로 한자 변환을 요청합니다. 다른 콘솔에서 [tty-ko](https://github.com/khaliforce/tty-ko/blob/main/README.ko.md)를 계속 사용할 수 있습니다.
-- **설치할 때 의존성 확인** — 설치 스크립트가 앱 7개를 확인하고 누락된 패키지를 설치합니다. 평소에는 sudo나 APT 없이 실행하며 `tty-open --check`로 상태를 점검할 수 있습니다.
+- **설치할 때 의존성 확인** — 설치 스크립트가 지원하는 앱을 확인하고 누락된 패키지를 설치합니다. 평소에는 sudo나 APT 없이 실행하며 `tty-open --check`로 상태를 점검할 수 있습니다.
 
 ```sh
 tty-open example.org
@@ -21,6 +21,10 @@ tty-open settings.json
 
 ## 설치
 
+**RISC-V(riscv64)** — `tty-open`, `web`, `pdf`, `image`, `office`, `text`, `video`를 설치합니다. Edge와 알한글은 실행 파일이 이미 있을 때만 단축 명령을 추가합니다. 두 앱을 나중에 설치했다면 설치 스크립트를 다시 실행하세요.
+
+MangoPi MQ Pro에서 가상 화면(Xvfb)으로 앱 6개의 창을 확인했습니다. C906에서 LibreOffice 26.8.3.1은 잘못된 명령어로 종료되어 UNO 라이브러리 사본을 별도로 수정했습니다. 실행기는 `~/.local/opt/tty-gui/lo-riscv64`의 `hashes` 검증을 통과할 때만 해당 사본을 사용합니다. 설치 프로그램에는 이 사본이 포함되지 않습니다. LibreOffice 업데이트 후에는 다시 확인하세요.
+
 ```sh
 git clone https://github.com/khaliforce/tty-gui.git
 cd tty-gui
@@ -28,7 +32,7 @@ cd tty-gui
 tty-open --check
 ```
 
-- Debian 13에서 일반 사용자로 설치하세요. `./install.sh`가 일곱 프로그램의 필수 패키지를 확인합니다.
+- Debian 13에서 일반 사용자로 설치하세요. `./install.sh`가 지원하는 프로그램의 필수 패키지를 확인합니다.
 - 누락된 패키지가 있으면 `sudo apt-get update` 후 APT로 해당 패키지를 설치합니다. sudo 암호가 필요할 수 있습니다. 설치에 실패하면 실행을 중단합니다.
 - 일반 실행 중에는 패키지 조회나 설치를 하지 않습니다. 프로그램이 누락되면 저장소에서 `./install.sh`를 다시 실행하세요.
 - `tty-open --check`는 설치 없이 상태만 확인합니다. 패키지만 설치하려면 `./dependencies.sh`를 실행하세요.
@@ -38,7 +42,7 @@ tty-open --check
 **알한글은 외부 배포 패키지입니다.** 설치 시 `Alhangeul` 실행 파일이 없으면
 [개발자의 GitHub 릴리스](https://github.com/postmelee/alhangeul-tauri/releases/tag/v0.1.5)에서
 amd64 또는 arm64용 0.1.5 버전을 내려받습니다. SHA-256을 확인한 뒤 APT로 설치합니다.
-다른 아키텍처는 호환되는 실행 파일을 별도로 준비해야 합니다. Debian 저장소를 통한 자동 업데이트 대상은 아닙니다.
+riscv64를 제외한 다른 아키텍처는 호환되는 실행 파일을 별도로 준비해야 합니다. Debian 저장소를 통한 자동 업데이트 대상은 아닙니다.
 
 Edge는 별도 설치한 Microsoft Edge Stable의 기존 프로필을 사용합니다.
 
@@ -76,7 +80,7 @@ tty-open --help
 ```
 
 이전 `tty-gui` 명령은 업데이트하면 `tty-open`으로 교체됩니다.
-시스템 `open` 명령과 아래 여덟 단축 명령은 그대로 쓸 수 있습니다.
+시스템 `open` 명령과 아래 지원되는 단축 명령은 그대로 쓸 수 있습니다.
 
 ```sh
 web

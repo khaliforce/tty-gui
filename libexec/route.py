@@ -4,6 +4,7 @@ import ipaddress
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from urllib.parse import urlsplit
@@ -87,7 +88,10 @@ def is_web_address(value):
 def route(value):
     path = Path(value)
     if os.path.lexists(path):
-        return file_app(path)
+        app = file_app(path)
+        if app == "hwp" and not shutil.which("Alhangeul"):
+            sys.exit("HWP/HWPX requires Alhangeul, which is not installed.")
+        return app
     if is_web_address(value):
         return "web"
     sys.exit("File not found or invalid web address.")

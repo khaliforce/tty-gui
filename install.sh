@@ -8,7 +8,13 @@ fi
 cd "$(dirname "$0")"
 dest=$HOME/.local/lib/tty-gui
 bin=$HOME/.local/bin
-commands=(tty-open web edge pdf image office video text hwp)
+commands=(tty-open web pdf image office video text)
+if [[ $(dpkg --print-architecture) == riscv64 ]]; then
+    if command -v Alhangeul >/dev/null; then commands+=(hwp); fi
+    if command -v microsoft-edge-stable >/dev/null; then commands+=(edge); fi
+else
+    commands+=(edge hwp)
+fi
 if [[ -e $dest && ! -f $dest/.installed || -L $dest ]]; then
     echo "Unmanaged install directory: $dest" >&2; exit 1
 fi

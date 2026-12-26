@@ -6,12 +6,12 @@ Run `tty-open` on a local Debian console to choose a file, or pass a path or URL
 
 ## What you can do
 
-- **Use one command for seven applications.** Open a web page in Firefox, a PDF in Evince, a photo in Loupe or a video in Totem. The file chooser starts in your current directory.
+- **Use one command for up to seven applications.** Open a web page in Firefox, a PDF in Evince, a photo in Loupe or a video in Totem. The file chooser starts in your current directory.
 - **Use Edge separately.** With Microsoft Edge Stable installed, run `edge` for Google or `edge example.org` for a website. Both `web` and `tty-open` keep using Firefox.
 - **Work with documents.** Create OpenDocument files in LibreOffice, open CSV and TSV in Calc, and edit HWP and HWPX in Alhangeul.
 - **Edit source code and settings.** JSON, configuration files and source files open in GNOME Text Editor. The launcher checks installed GtkSourceView language definitions.
 - **Type Korean without a desktop login.** Right Alt toggles Hangul on a 104-key keyboard. Right Ctrl or F9 requests Hanja conversion. You can keep [tty-ko](https://github.com/khaliforce/tty-ko) running on another console.
-- **Install dependencies once.** The installer checks all seven apps. Normal launches run without sudo or APT. Use `tty-open --check` to diagnose missing packages.
+- **Install dependencies once.** The installer checks the supported apps. Normal launches run without sudo or APT. Use `tty-open --check` to diagnose missing packages.
 
 ```sh
 tty-open example.org
@@ -20,6 +20,10 @@ tty-open settings.json
 ```
 
 ## Install
+
+**RISC-V (riscv64)** — The installer provides `tty-open`, `web`, `pdf`, `image`, `office`, `text` and `video`. It skips Edge and Alhangeul unless their executables are already installed. Reinstall to add their shortcuts after installing either app.
+
+On the MangoPi MQ Pro, all six applications opened under Xvfb. LibreOffice 26.8.3.1 on the C906 required a local UNO bridge fix for an illegal instruction. The launcher uses a separately prepared copy in `~/.local/opt/tty-gui/lo-riscv64` only when its `hashes` manifest verifies. The installer does not ship those libraries. Retest after LibreOffice upgrades.
 
 Tested on Debian 13 with a UTF-8 locale and an Xorg-capable local display.
 
@@ -31,14 +35,14 @@ tty-open --check
 ```
 
 Run the installer as your login user and include `$HOME/.local/bin` in your PATH.
-The installer checks all seven applications. If packages are missing, it runs
+The installer checks the supported applications. If packages are missing, it runs
 `sudo apt-get update` and installs the missing packages with `-y --no-remove`.
 APT may request your password. Use `./dependencies.sh` to install dependencies alone.
 
 **Alhangeul is a third-party package.** If `Alhangeul` is missing, the installer
 downloads the [v0.1.5 Debian package](https://github.com/postmelee/alhangeul-tauri/releases/tag/v0.1.5)
 from its publisher on GitHub for amd64 or arm64. It verifies the pinned SHA-256
-digest before invoking APT. Other architectures require a compatible
+digest before invoking APT. Other architectures except riscv64 require a compatible
 `Alhangeul` executable on PATH. This package is separate from Debian's updates.
 
 Normal launches do not run APT, sudo or dpkg-query. If a program is missing,
@@ -94,7 +98,7 @@ whether to use local fonts. Keep a copy of documents with complex formatting
 until you have checked the saved file.
 
 On upgrade, `tty-open` replaces the old `tty-gui` command. Use `tty-open --help`
-for usage. The system `open` command and the eight shortcuts stay available.
+for usage. The system `open` command and the supported shortcuts stay available.
 
 | Key | Action |
 | --- | --- |
