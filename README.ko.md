@@ -7,6 +7,7 @@ Debian 로컬 콘솔에서 `tty-open`을 실행해 파일을 고르거나 경로
 ## 주요 기능과 개선 사항
 
 - **명령 하나로 앱 7개 실행** — 웹은 Firefox, PDF는 Evince, 사진은 Loupe, 동영상은 Totem으로 엽니다. 파일 선택 창은 현재 디렉터리에서 시작합니다.
+- **Edge 별도 실행** — Microsoft Edge Stable이 설치되어 있으면 `edge`로 Google을, `edge example.org`로 원하는 사이트를 엽니다. `web`과 `tty-open`은 계속 Firefox를 사용합니다.
 - **문서와 스프레드시트 편집** — LibreOffice에서 OpenDocument 문서를 만들고 CSV와 TSV는 Calc로 엽니다. HWP와 HWPX는 알한글로 편집합니다.
 - **소스 코드와 설정 파일 편집** — JSON, 설정 파일, 소스 코드를 GNOME 텍스트 편집기로 엽니다. 설치된 GtkSourceView 언어 정의를 활용해 파일 형식을 판별합니다.
 - **한글과 한자 입력** — 104키 키보드에서는 오른쪽 Alt로 한영을 전환하고 오른쪽 Ctrl이나 F9로 한자 변환을 요청합니다. 다른 콘솔에서 [tty-ko](https://github.com/khaliforce/tty-ko/blob/main/README.ko.md)를 계속 사용할 수 있습니다.
@@ -38,6 +39,8 @@ tty-open --check
 [개발자의 GitHub 릴리스](https://github.com/postmelee/alhangeul-tauri/releases/tag/v0.1.5)에서
 amd64 또는 arm64용 0.1.5 버전을 내려받습니다. SHA-256을 확인한 뒤 APT로 설치합니다.
 다른 아키텍처는 호환되는 실행 파일을 별도로 준비해야 합니다. Debian 저장소를 통한 자동 업데이트 대상은 아닙니다.
+
+Edge는 별도 설치한 Microsoft Edge Stable의 기존 프로필을 사용합니다.
 
 ## 사용법
 
@@ -73,11 +76,12 @@ tty-open --help
 ```
 
 이전 `tty-gui` 명령은 업데이트하면 `tty-open`으로 교체됩니다.
-시스템 `open` 명령과 아래 일곱 단축 명령은 그대로 쓸 수 있습니다.
+시스템 `open` 명령과 아래 여덟 단축 명령은 그대로 쓸 수 있습니다.
 
 ```sh
 web
 web example.org
+edge example.org
 pdf
 pdf "한글 문서.pdf"
 image

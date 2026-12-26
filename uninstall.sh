@@ -3,7 +3,7 @@ set -eu
 dest=$HOME/.local/lib/tty-gui
 bin=$HOME/.local/bin
 [[ -f $dest/.installed && ! -L $dest ]] || { echo 'No tty-gui installation found.'; exit 0; }
-for cmd in tty-open tty-gui web pdf image office video text hwp; do
+for cmd in tty-open tty-gui web edge pdf image office video text hwp; do
     target=$(readlink "$bin/$cmd" || :)
     if [[ $target == "$dest/bin/tty-open" || $target == "$dest/bin/tty-gui" ]]; then
         unlink "$bin/$cmd"

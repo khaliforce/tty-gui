@@ -73,6 +73,7 @@ case "$app:$arg" in
         ;;
 esac
 case "$app" in
+    edge) microsoft-edge-stable --ozone-platform=x11 --new-window "$arg" ;;
     web)
         profile="$data/web/firefox"
         mkdir -p "$profile"

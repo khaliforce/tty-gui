@@ -8,7 +8,7 @@ fi
 cd "$(dirname "$0")"
 dest=$HOME/.local/lib/tty-gui
 bin=$HOME/.local/bin
-commands=(tty-open web pdf image office video text hwp)
+commands=(tty-open web edge pdf image office video text hwp)
 if [[ -e $dest && ! -f $dest/.installed || -L $dest ]]; then
     echo "Unmanaged install directory: $dest" >&2; exit 1
 fi

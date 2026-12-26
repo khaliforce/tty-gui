@@ -7,6 +7,7 @@ usage() {
     cat <<'HELP'
   tty-open [FILE|URL]                Choose a file or open it with the matching app
   web [URL]                          Firefox ESR (default: https://google.com/)
+  edge [URL]                         Microsoft Edge (optional, default: https://google.com/)
   pdf [FILE]                         Evince
   image [FILE]                       Image Viewer (Loupe)
   hwp [FILE|--new]                   Alhangeul (HWP/HWPX, Alt+N for a new document)
@@ -37,7 +38,7 @@ case "$app:${1-}" in
         (( missing == 0 )) || exit 1
         echo 'All required programs found.'
         exit 0 ;;
-    tty-open:*|hwp:*|text:*|web:*|pdf:*|image:*|office:*|video:*) ;;
+    tty-open:*|hwp:*|text:*|web:*|edge:*|pdf:*|image:*|office:*|video:*) ;;
     *) usage >&2; exit 2 ;;
 esac
 if [[ ${1-} == --help || ${1-} == -h ]]; then usage; exit 0; fi
@@ -52,8 +53,8 @@ if [[ $app == tty-open && -n $arg ]]; then
 fi
 case "$app:$arg" in
     tty-open:|hwp:|hwp:--new|text:|text:--new) ;;
-    web:) arg=https://google.com/ ;;
-    web:*)
+    web:|edge:) arg=https://google.com/ ;;
+    web:*|edge:*)
         [[ $arg != -* && $arg != *[[:space:]]* ]] || fail 'Invalid URL.'
         if [[ ! $arg =~ ^[Hh][Tt][Tt][Pp][Ss]?://[^/?#] ]]; then
             [[ $arg != *://* && $arg != [/?#]* ]] || fail 'Use a domain or an HTTP(S) URL.'
@@ -67,6 +68,9 @@ esac
 case "$app" in
     tty-open) program=zenity ;;
     web) program=firefox-esr ;;
+    edge)
+        program=microsoft-edge-stable
+        command -v "$program" >/dev/null || fail 'Install Microsoft Edge Stable to use edge.' ;;
     pdf) program=evince ;;
     image) program=loupe ;;
     hwp) program=Alhangeul ;;

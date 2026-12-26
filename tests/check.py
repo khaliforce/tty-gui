@@ -20,6 +20,7 @@ class LauncherTests(unittest.TestCase):
                         XDG_RUNTIME_DIR=str(self.home), LC_ALL="C.UTF-8")
         for name, body in {
             "tty": "echo /dev/tty8",
+            "microsoft-edge-stable": "exit 1",
             "Alhangeul": "exit 1",
             "curl": "exit 1",
             "dpkg-query": """echo query >> "$HOME/query.log"
@@ -57,6 +58,7 @@ exit "${TEST_EXIT:-0}" """,
         self.assertTrue(old.is_symlink())
         self.invoke(ROOT / "uninstall.sh")
         self.assertEqual(old.read_text(), "previous")
+        self.assertFalse((self.bin / "edge").is_symlink())
         self.assertFalse((self.bin / "office").is_symlink())
         self.assertFalse((self.bin / "image").is_symlink())
         self.assertFalse((self.bin / "text").is_symlink())
@@ -76,6 +78,10 @@ exit "${TEST_EXIT:-0}" """,
             (["hwp"], "hwp", ""),
             (["hwp", "--new"], "hwp", "--new"),
             (["hwp", document.name], "hwp", str(document)),
+            (["edge"], "edge", "https://google.com/"),
+            (["edge", "example.org"], "edge", "https://example.org"),
+            (["edge", "https://example.org/?a=b&c=d"], "edge", "https://example.org/?a=b&c=d"),
+            (["tty-open", "example.org"], "web", "https://example.org"),
             (["web"], "web", "https://google.com/"),
             (["web", "example.org"], "web", "https://example.org"),
             (["web", "http://example.org/?q=a&b=1"], "web", "http://example.org/?q=a&b=1"),
@@ -189,7 +195,7 @@ exit "${TEST_EXIT:-0}" """,
         self.env["MISSING"] = "libreoffice-calc"
         csv = self.home / "report.csv"
         csv.write_text("name,number\nalpha,1\n")
-        for command in ("web", "pdf", "image", "office", "text", "video", "hwp", "tty-open"):
+        for command in ("web", "edge", "pdf", "image", "office", "text", "video", "hwp", "tty-open"):
             self.invoke(command)
         self.invoke("tty-open", csv.name)
         self.assertEqual((self.home / "result").read_text().splitlines()[0], "office")
@@ -228,7 +234,7 @@ exit "${TEST_EXIT:-0}" """,
 
     def test_reject(self):
         self.invoke(ROOT / "install.sh")
-        for args in (["web", "-P"], ["web", "file:///tmp"], ["web", "a", "b"],
+        for args in (["edge", "--version"], ["edge", "file:///tmp"], ["web", "-P"], ["web", "file:///tmp"], ["web", "a", "b"],
                      ["image", "missing.png"], ["pdf", "missing.pdf"], ["office", "missing.odt"]):
             self.invoke(*args, ok=False)
         self.env["DISPLAY"] = ":1"

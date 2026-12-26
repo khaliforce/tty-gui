@@ -7,6 +7,7 @@ Run `tty-open` on a local Debian console to choose a file, or pass a path or URL
 ## What you can do
 
 - **Use one command for seven applications.** Open a web page in Firefox, a PDF in Evince, a photo in Loupe or a video in Totem. The file chooser starts in your current directory.
+- **Use Edge separately.** With Microsoft Edge Stable installed, run `edge` for Google or `edge example.org` for a website. Both `web` and `tty-open` keep using Firefox.
 - **Work with documents.** Create OpenDocument files in LibreOffice, open CSV and TSV in Calc, and edit HWP and HWPX in Alhangeul.
 - **Edit source code and settings.** JSON, configuration files and source files open in GNOME Text Editor. The launcher checks installed GtkSourceView language definitions.
 - **Type Korean without a desktop login.** Right Alt toggles Hangul on a 104-key keyboard. Right Ctrl or F9 requests Hanja conversion. You can keep [tty-ko](https://github.com/khaliforce/tty-ko) running on another console.
@@ -60,6 +61,7 @@ terminal or multiplexer. The launcher rejects SSH and desktop terminal sessions.
 | `tty-open "field notes.pdf"` | Detect a local file by content and extension |
 | `tty-open example.org` | Open a URL in Firefox |
 | `web` | Open Google in Firefox ESR |
+| `edge` or `edge example.org` | Open Google or a URL in the existing Edge profile (optional, installed separately) |
 | `web example.org` | Open a domain or an HTTP(S) URL |
 | `pdf` or `pdf "field notes.pdf"` | Choose a PDF or read it in Evince |
 | `image` or `image "winter photo.jpg"` | Choose an image or view it in Loupe |
@@ -92,7 +94,7 @@ whether to use local fonts. Keep a copy of documents with complex formatting
 until you have checked the saved file.
 
 On upgrade, `tty-open` replaces the old `tty-gui` command. Use `tty-open --help`
-for usage. The system `open` command and the seven shortcuts stay available.
+for usage. The system `open` command and the eight shortcuts stay available.
 
 | Key | Action |
 | --- | --- |
